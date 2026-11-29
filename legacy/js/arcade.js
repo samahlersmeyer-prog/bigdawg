@@ -1053,7 +1053,7 @@ function renderArcSub() {
     if ($("sub-" + cat)) $("sub-" + cat).textContent = txt;
   });
 }
-var FEUD_END = "2026-11-29",
+var FEUD_END = "2026-11-28",
   FEUD_ON = KEY <= FEUD_END;
 var DEN_SECTIONS = [{
   icon: "✏️",

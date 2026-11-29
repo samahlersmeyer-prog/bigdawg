@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Big Dawg Daily offline edition, built 2026-11-27 by tools/offline/build.mjs. Don't edit by hand. -->
+<!-- Big Dawg Daily offline edition, built 2026-11-29 by tools/offline/build.mjs. Don't edit by hand. -->
 <script>
 /* Big Dawg Daily OFFLINE: the scoreboard server runs inside this page and saves to this computer only. */
 (function () {
@@ -6305,8 +6305,8 @@ function renderArcSub() {
 // The Den's dailies, in two sections, in a fixed order (re-ranked by hand every month or so from play counts, so the
 // order doesn't shift under people's thumbs day to day). NEW games are pinned first for their first week.
 // Finished puzzles sink to the bottom of their section as a slim row.
-// Feud: a temp Den game for Thanksgiving weekend 2026 (games/g_feud.js). After FEUD_END it isn't registered at all.
-const FEUD_END = "2026-11-29", FEUD_ON = KEY <= FEUD_END;
+// Feud: a temp Den game for Thanksgiving weekend 2026 (games/g_feud.js). After FEUD_END it isn't registered at all. Pulled a day early (Nov 29) at Sam's ask; set new dates to bring it back at Christmas.
+const FEUD_END = "2026-11-28", FEUD_ON = KEY <= FEUD_END;
 const DEN_SECTIONS = [
   { icon: "✏️", name: "Words", sub: "Crosswords, chains and word hunts.", keys: (FEUD_ON ? ["feud"] : []).concat(["scapes", "links", "guess", "hive", "waffle", "midi", "sgroups"]) },
   { icon: "🧩", name: "Logic", sub: "Numbers, grids and paths.", compact: true, keys: ["leash", "topdogs", "mahjong", "sudoku", "boneball", "pips"] }

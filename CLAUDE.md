@@ -80,8 +80,7 @@ Banks repeat after: Minis Jan 17, Groups Jan 19, Strands Jan 20, Midi Jan 18 (75
 
 ## To-do
 - Feud is coming back at Christmas (Sam, Nov 26). Build then, with real-device testing: check whether Fast Money's 200 target is winnable with boards scaled to 100 (shipped untested on phones), typed answers in Fast Money so the off-board answer shows on the TV, a face-off buzzer on the host phone (two halves, first touch), control/steal shown on phone and TV, sudden-death tie-break (team names and host undo are done). Skipped on purpose: buzzers on players' phones (server lag makes them unfair).
-- Saturday Nov 28 before midnight: clean the `FeudSurvey` tab by hand (merge spellings, remove anything not for kids); phones cache Sunday's raw answers on first open.
-- After Nov 29, 2026: Feud hides itself. Either delete it (g_feud.js, the FEUD_* bits in js/arcade.js, `#feud-survey` in index.html, `.feud-survey`/`.fs-*` in styles.css; leave the Code.gs parts so old scores still read) or reuse it for the next holiday with new dates, questions and a fresh survey tab.
+- Feud was pulled a day early on Nov 29 (Sam's ask) by setting `FEUD_END` to Nov 28; all its code is still here. To bring it back at Christmas, set new dates (`FEUD_END`, and `FEUD_SURVEY_END`/`FEUD_CLOSE` for a new survey). If it's not coming back: delete it (g_feud.js, the FEUD_* bits in js/arcade.js, `#feud-survey` in index.html, `.feud-survey`/`.fs-*` in styles.css; leave the Code.gs parts so old scores still read) or reuse it for the next holiday with new dates, questions and a fresh survey tab.
 
 ## Skills (check these first)
 This repo ships skills in `.claude/skills/` (brainstorming executing-plans impeccable ponytail ponytail-audit ponytail-review security-audit systematic-debugging verification-before-completion writing-plans ). Before starting a task, check which apply, read that SKILL.md, and follow it.
