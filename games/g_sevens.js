@@ -133,16 +133,20 @@
     },
     // Board: one column per suit, king at the top down to the ace, each card showing its top strip (like the table at home).
     L(G) {
-      const W = G.W, H = G.H, top = 122, bh = H - 190 - top;
+      const W = G.W, H = G.H, top = 122, bh = H - 250 - top;
       const cw = Math.max(30, Math.min(56, (W - 32) / 4 - 10, bh / 5)), ch = cw * 1.4, step = Math.min(ch * 0.32, (bh - ch) / 12);
       const y0 = top + (bh - ch - step * 12) / 2 + ch / 2, gap = Math.min(cw + 26, (W - 16) / 4);
-      const hw = Math.min(62, Math.max(44, (W - 20) / 6.5));
+      const hw = Math.min(66, Math.max(48, (W - 20) / 6));
       return { W, H, cw, ch, step, y0, gap, hw };
     },
     slot(G, k) { const L = this.L(G); return [L.W / 2 + (COLS.indexOf(k.s) - 1.5) * L.gap, L.y0 + (13 - k.r) * L.step]; },
+    // Your hand: two rows once you hold more than 7 cards, so each card is wide enough to tap on a small phone.
     handPos(G, i) {
-      const L = this.L(G), n = Math.max(1, G.s.hands[0].length), st = n > 1 ? Math.min(L.hw * 0.78, (L.W - 20 - L.hw) / (n - 1)) : 0;
-      return [L.W / 2 + (i - (n - 1) / 2) * st, L.H - 90, L.hw, st];
+      const L = this.L(G), n = Math.max(1, G.s.hands[0].length), per = n > 7 ? Math.ceil(n / 2) : n;
+      const row = Math.floor(i / per), m = row ? n - per : per, j = i - row * per;
+      const st = m > 1 ? Math.min(L.hw * 0.85, (L.W - 20 - L.hw) / (m - 1)) : 0;
+      const y = n > 7 ? (row ? L.H - 82 : L.H - 150) : L.H - 100;
+      return [L.W / 2 + (j - (m - 1) / 2) * st, y, L.hw, st, j === m - 1];
     },
     draw(G, c) {
       const s = G.s, L = this.L(G), W = L.W, H = L.H; s.btns = [];
@@ -179,11 +183,11 @@
         c.fillStyle = "rgba(255,210,63,0.25)"; c.fill(); G.text(c, G.rankTxt(t.r) + G.SUIT[t.s], x, y, 9, "#fff");
         s.btns.push({ x: x - L.cw / 2, y: y - L.ch / 2, w: L.cw, h: L.ch, t });
       });
-      if (s.msg) { c.fillStyle = "rgba(255,255,255,0.92)"; c.font = "700 13px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(s.msg, W / 2, H - 172, W - 20); }
+      if (s.msg) { c.fillStyle = "rgba(255,255,255,0.92)"; c.font = "700 13px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(s.msg, W / 2, H - 234, W - 20); }
       // your hand
       const myTurn = s.turn === 0 && s.phase === "play", giving = s.phase === "give", n = s.hands[0].length;
       s.hands[0].forEach((k, i) => {
-        const [x, y, w, st] = this.handPos(G, i), ok = giving || (myTurn && this.legal(s, k)), end = i === n - 1;
+        const [x, y, w, st, end] = this.handPos(G, i), ok = giving || (myTurn && this.legal(s, k));
         G.card(c, x, y - (ok ? 14 : 0), w, k, true, { dim: myTurn && !ok, hl: ok });
         if (isDead(s, k)) {                            // the card the joker covered: can never be played, counts 50
           c.fillStyle = "#d32f2f"; rr(c, x - w / 2 + 2, y - (ok ? 14 : 0) - w * 0.7 - 20, Math.min(w, Math.max(st, 30)) - 4, 18, 9); c.fill();
@@ -192,7 +196,7 @@
         }
         s.btns.push({ x: x - w / 2, y: y - w * 0.7 - 14, w: end ? w : Math.max(st, 18), h: w * 1.4 + 14, i });
       });
-      if (s.say[0]) G.text(c, s.say[0].txt, W / 2, H - 150, 11, "#ffd23f");
+      if (s.say[0]) G.text(c, s.say[0].txt, W / 2, H - 216, 11, "#ffd23f");
       if (myTurn) G.text(c, s.jSel != null ? "TAP A SPOT FOR THE JOKER (OR ANOTHER CARD)" : "YOUR TURN · TAP A GLOWING CARD", W / 2, H - 22, 8, "#ffd23f");
       if (giving) G.text(c, `TAP A CARD TO GIVE ${NAMES[s.giveTo]}`, W / 2, H - 22, 8, "#ffd23f");
       if (s.phase === "between" || s.phase === "scoring" || s.phase === "over") {
@@ -205,8 +209,19 @@
       }
     },
     tap(G, x, y) {
-      const s = G.s, hits = s.btns.filter(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (!hits.length) return;
-      const b = hits[hits.length - 1];                // cards overlap left to right, so the last hit is the one on top
+      const s = G.s, hits = s.btns.filter(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
+      let b = hits[hits.length - 1];                  // cards overlap left to right, so the last hit is the one on top
+      // on your turn a tap near a playable card counts for it (small phones): snap to the closest glowing card within 40px
+      if (s.phase === "play" && s.turn === 0 && (!b || (b.i != null && !this.legal(s, s.hands[0][b.i])))) {
+        let best = null, bd = 40;
+        s.btns.forEach(q => {
+          if (q.i == null || !this.legal(s, s.hands[0][q.i])) return;
+          const d = Math.hypot(Math.max(q.x - x, 0, x - q.x - q.w), Math.max(q.y - y, 0, y - q.y - q.h));
+          if (d < bd) { bd = d; best = q; }
+        });
+        if (best) b = best;
+      }
+      if (!b) return;
       if (b.k === "nexthand") return this.deal(G);
       if (s.phase === "give" && b.i != null) return this.give(G, 0, s.giveTo, b.i);
       if (s.turn !== 0 || s.phase !== "play" || s.wait > 0) return;

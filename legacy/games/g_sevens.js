@@ -319,13 +319,13 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       var W = G.W,
         H = G.H,
         top = 122,
-        bh = H - 190 - top;
+        bh = H - 250 - top;
       var cw = Math.max(30, Math.min(56, (W - 32) / 4 - 10, bh / 5)),
         ch = cw * 1.4,
         step = Math.min(ch * 0.32, (bh - ch) / 12);
       var y0 = top + (bh - ch - step * 12) / 2 + ch / 2,
         gap = Math.min(cw + 26, (W - 16) / 4);
-      var hw = Math.min(62, Math.max(44, (W - 20) / 6.5));
+      var hw = Math.min(66, Math.max(48, (W - 20) / 6));
       return {
         W: W,
         H: H,
@@ -344,8 +344,13 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     handPos: function handPos(G, i) {
       var L = this.L(G),
         n = Math.max(1, G.s.hands[0].length),
-        st = n > 1 ? Math.min(L.hw * 0.78, (L.W - 20 - L.hw) / (n - 1)) : 0;
-      return [L.W / 2 + (i - (n - 1) / 2) * st, L.H - 90, L.hw, st];
+        per = n > 7 ? Math.ceil(n / 2) : n;
+      var row = Math.floor(i / per),
+        m = row ? n - per : per,
+        j = i - row * per;
+      var st = m > 1 ? Math.min(L.hw * 0.85, (L.W - 20 - L.hw) / (m - 1)) : 0;
+      var y = n > 7 ? row ? L.H - 82 : L.H - 150 : L.H - 100;
+      return [L.W / 2 + (j - (m - 1) / 2) * st, y, L.hw, st, j === m - 1];
     },
     draw: function draw(G, c) {
       var _this4 = this;
@@ -470,20 +475,20 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         c.font = "700 13px system-ui, sans-serif";
         c.textAlign = "center";
         c.textBaseline = "middle";
-        c.fillText(s.msg, W / 2, H - 172, W - 20);
+        c.fillText(s.msg, W / 2, H - 234, W - 20);
       }
       var myTurn = s.turn === 0 && s.phase === "play",
         giving = s.phase === "give",
         n = s.hands[0].length;
       s.hands[0].forEach(function (k, i) {
         var _this4$handPos = _this4.handPos(G, i),
-          _this4$handPos2 = _slicedToArray(_this4$handPos, 4),
+          _this4$handPos2 = _slicedToArray(_this4$handPos, 5),
           x = _this4$handPos2[0],
           y = _this4$handPos2[1],
           w = _this4$handPos2[2],
           st = _this4$handPos2[3],
-          ok = giving || myTurn && _this4.legal(s, k),
-          end = i === n - 1;
+          end = _this4$handPos2[4],
+          ok = giving || myTurn && _this4.legal(s, k);
         G.card(c, x, y - (ok ? 14 : 0), w, k, true, {
           dim: myTurn && !ok,
           hl: ok
@@ -506,7 +511,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           i: i
         });
       });
-      if (s.say[0]) G.text(c, s.say[0].txt, W / 2, H - 150, 11, "#ffd23f");
+      if (s.say[0]) G.text(c, s.say[0].txt, W / 2, H - 216, 11, "#ffd23f");
       if (myTurn) G.text(c, s.jSel != null ? "TAP A SPOT FOR THE JOKER (OR ANOTHER CARD)" : "YOUR TURN · TAP A GLOWING CARD", W / 2, H - 22, 8, "#ffd23f");
       if (giving) G.text(c, "TAP A CARD TO GIVE ".concat(NAMES[s.giveTo]), W / 2, H - 22, 8, "#ffd23f");
       if (s.phase === "between" || s.phase === "scoring" || s.phase === "over") {
@@ -534,12 +539,26 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       }
     },
     tap: function tap(G, x, y) {
+      var _this5 = this;
       var s = G.s,
         hits = s.btns.filter(function (b) {
           return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
         });
-      if (!hits.length) return;
       var b = hits[hits.length - 1];
+      if (s.phase === "play" && s.turn === 0 && (!b || b.i != null && !this.legal(s, s.hands[0][b.i]))) {
+        var best = null,
+          bd = 40;
+        s.btns.forEach(function (q) {
+          if (q.i == null || !_this5.legal(s, s.hands[0][q.i])) return;
+          var d = Math.hypot(Math.max(q.x - x, 0, x - q.x - q.w), Math.max(q.y - y, 0, y - q.y - q.h));
+          if (d < bd) {
+            bd = d;
+            best = q;
+          }
+        });
+        if (best) b = best;
+      }
+      if (!b) return;
       if (b.k === "nexthand") return this.deal(G);
       if (s.phase === "give" && b.i != null) return this.give(G, 0, s.giveTo, b.i);
       if (s.turn !== 0 || s.phase !== "play" || s.wait > 0) return;
