@@ -190,7 +190,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       if (g === 0) {
         s.phase = "give";
         s.giveTo = p;
-        s.msg = "".concat(NAMES[p][0] + NAMES[p].slice(1).toLowerCase(), " can't play. Tap a card to give ").concat(p === 3 ? "him" : "them", ".");
+        var dd = s.hands[0].find(function (k) {
+          return isDead(s, k);
+        });
+        s.msg = dd ? "Duke can't play. Here's your chance: give him the dead ".concat(G.rankTxt(dd.r)).concat(G.SUIT[dd.s], "!") : "Duke can't play. Tap a card to give him.";
         return;
       }
       var h = s.hands[g],

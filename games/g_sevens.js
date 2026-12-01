@@ -78,7 +78,8 @@
     // Stuck: knock, and the player on your left (next to play) hands you a card of their choice.
     knock(G, p) {
       const s = G.s, g = (p + 1) % 4; this.say(s, p, "Knock ✊");
-      if (g === 0) { s.phase = "give"; s.giveTo = p; s.msg = `${NAMES[p][0] + NAMES[p].slice(1).toLowerCase()} can't play. Tap a card to give ${p === 3 ? "him" : "them"}.`; return; }
+      if (g === 0) { s.phase = "give"; s.giveTo = p; const dd = s.hands[0].find(k => isDead(s, k));
+        s.msg = dd ? `Duke can't play. Here's your chance: give him the dead ${G.rankTxt(dd.r)}${G.SUIT[dd.s]}!` : `Duke can't play. Tap a card to give him.`; return; }
       // CPU gives its most stuck card (one it can't play soon), never one it could play now
       const h = s.hands[g], best = h.reduce((b, k, i) => this.dist(s, k) > this.dist(s, h[b]) ? i : b, 0);
       this.give(G, g, p, best);
