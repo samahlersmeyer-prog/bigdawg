@@ -1078,7 +1078,7 @@ G.hint = (c, msg, secs = 4, y) => {
   G.text(c, msg, G.W / 2, yy, sz, "#fff"); c.restore();
 };
 // Playing cards for the card games. card = { r: 1..14 (11 J, 12 Q, 13 K, 14 or 1 = A), s: 0 ♠ 1 ♥ 2 ♦ 3 ♣ }.
-// A joker is { j: true } (drawn purple with 🃏). G.card(c, x, y, w, card, faceUp, { hl, dim, rot }) draws a card centered at x,y (height = 1.4 * width).
+// A joker is { j: true } (drawn purple with 🃏); { j: true, as: {s, r} } is a joker standing in for that card (purple corners show it, 🃏 top right). G.card(c, x, y, w, card, faceUp, { hl, dim, rot }) draws a card centered at x,y (height = 1.4 * width).
 G.SUIT = ["♠", "♥", "♦", "♣"];
 G.rankTxt = r => r === 1 || r === 14 ? "A" : r === 11 ? "J" : r === 12 ? "Q" : r === 13 ? "K" : String(r);
 G.card = (c, x, y, w, card, up, o = {}) => {
@@ -1098,12 +1098,13 @@ G.card = (c, x, y, w, card, up, o = {}) => {
   } else {
     c.fillStyle = "#fffdf7"; rr(-w / 2, -h / 2, w, h, r); c.fill();
     c.strokeStyle = o.hl ? "#ffb300" : "rgba(0,0,0,0.25)"; c.lineWidth = o.hl ? 3 : 1; rr(-w / 2, -h / 2, w, h, r); c.stroke();
-    const red = card.s === 1 || card.s === 2, col = card.j ? "#6a1b9a" : red ? "#d32f2f" : "#1a1a1a", rk = card.j ? "JK" : G.rankTxt(card.r), su = card.j ? "★" : G.SUIT[card.s];
+    const red = card.s === 1 || card.s === 2, col = card.j ? "#6a1b9a" : red ? "#d32f2f" : "#1a1a1a", rk = card.as ? G.rankTxt(card.as.r) : card.j ? "JK" : G.rankTxt(card.r), su = card.as ? G.SUIT[card.as.s] : card.j ? "★" : G.SUIT[card.s];
     c.fillStyle = col; c.textAlign = "center"; c.textBaseline = "middle";
     const fs = Math.round(w * 0.3);
     c.font = `800 ${fs}px system-ui, -apple-system, sans-serif`; c.fillText(rk, -w / 2 + w * 0.2, -h / 2 + fs * 0.75);
     c.font = `${Math.round(fs * 0.9)}px system-ui, sans-serif`; c.fillText(su, -w / 2 + w * 0.2, -h / 2 + fs * 1.65);
     c.save(); c.rotate(Math.PI); c.font = `800 ${fs}px system-ui, sans-serif`; c.fillText(rk, -w / 2 + w * 0.2, -h / 2 + fs * 0.75); c.font = `${Math.round(fs * 0.9)}px system-ui, sans-serif`; c.fillText(su, -w / 2 + w * 0.2, -h / 2 + fs * 1.65); c.restore();
+    if (card.as) { c.fillStyle = "rgba(106,27,154,0.12)"; rr(-w / 2, -h / 2, w, h, r); c.fill(); G.emoji(c, "🃏", w / 2 - w * 0.22, -h / 2 + fs * 0.8, fs * 1.1); }
     if (card.j) G.emoji(c, "🃏", 0, h * 0.04, w * 0.5);
     else if (card.r >= 11 && card.r <= 13) {
       c.fillStyle = red ? "rgba(211,47,47,0.1)" : "rgba(0,0,0,0.07)"; rr(-w * 0.28, -h * 0.28, w * 0.56, h * 0.56, 6); c.fill();

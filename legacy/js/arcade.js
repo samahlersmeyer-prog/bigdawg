@@ -2935,8 +2935,8 @@ G.card = function (c, x, y, w, card, up) {
     c.stroke();
     var red = card.s === 1 || card.s === 2,
       col = card.j ? "#6a1b9a" : red ? "#d32f2f" : "#1a1a1a",
-      rk = card.j ? "JK" : G.rankTxt(card.r),
-      su = card.j ? "★" : G.SUIT[card.s];
+      rk = card.as ? G.rankTxt(card.as.r) : card.j ? "JK" : G.rankTxt(card.r),
+      su = card.as ? G.SUIT[card.as.s] : card.j ? "★" : G.SUIT[card.s];
     c.fillStyle = col;
     c.textAlign = "center";
     c.textBaseline = "middle";
@@ -2952,6 +2952,12 @@ G.card = function (c, x, y, w, card, up) {
     c.font = "".concat(Math.round(fs * 0.9), "px system-ui, sans-serif");
     c.fillText(su, -w / 2 + w * 0.2, -h / 2 + fs * 1.65);
     c.restore();
+    if (card.as) {
+      c.fillStyle = "rgba(106,27,154,0.12)";
+      rr(-w / 2, -h / 2, w, h, r);
+      c.fill();
+      G.emoji(c, "🃏", w / 2 - w * 0.22, -h / 2 + fs * 0.8, fs * 1.1);
+    }
     if (card.j) G.emoji(c, "🃏", 0, h * 0.04, w * 0.5);else if (card.r >= 11 && card.r <= 13) {
       c.fillStyle = red ? "rgba(211,47,47,0.1)" : "rgba(0,0,0,0.07)";
       rr(-w * 0.28, -h * 0.28, w * 0.56, h * 0.56, 6);

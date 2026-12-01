@@ -359,7 +359,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       g.addColorStop(1, "#0c3a26");
       c.fillStyle = g;
       c.fillRect(0, 0, W, H);
-      G.hud(c, "YOU ".concat(s.score[0]), "HAND ".concat(s.hand, " OF ").concat(HANDS), "LOW WINS");
+      G.hud(c, "YOU ".concat(s.score[0]), "HAND ".concat(s.hand, " OF ").concat(HANDS), s.jk ? "\uD83C\uDCCF=".concat(G.rankTxt(s.jk.r)).concat(G.SUIT[s.jk.s]) : "LOW WINS");
       [1, 2, 3].forEach(function (p) {
         var _this4$seat = _this4.seat(G, p),
           _this4$seat2 = _slicedToArray(_this4$seat, 2),
@@ -425,9 +425,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             _y = _this4$slot4[1],
             jk = s.jk && s.jk.s === su && s.jk.r === r;
           G.card(c, _x, _y, L.cw, jk ? {
-            j: true
+            j: true,
+            as: s.jk
           } : k, true, {
-            hl: last
+            hl: last || jk
           });
         }
       });
@@ -438,7 +439,8 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           ty = _this$slot2[1],
           e = 1 - Math.pow(1 - Math.min(1, s.fly.t), 3);
         G.card(c, s.fly.x + (tx - s.fly.x) * e, s.fly.y + (ty - s.fly.y) * e, L.cw, s.jk && s.jk.s === s.fly.k.s && s.jk.r === s.fly.k.r ? {
-          j: true
+          j: true,
+          as: s.jk
         } : s.fly.k, true, {
           hl: true
         });

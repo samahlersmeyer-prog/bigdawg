@@ -147,7 +147,7 @@
     draw(G, c) {
       const s = G.s, L = this.L(G), W = L.W, H = L.H; s.btns = [];
       const g = c.createRadialGradient(W / 2, H * 0.45, 30, W / 2, H * 0.45, H * 0.8); g.addColorStop(0, "#1f7a4d"); g.addColorStop(1, "#0c3a26"); c.fillStyle = g; c.fillRect(0, 0, W, H);
-      G.hud(c, `YOU ${s.score[0]}`, `HAND ${s.hand} OF ${HANDS}`, "LOW WINS");
+      G.hud(c, `YOU ${s.score[0]}`, `HAND ${s.hand} OF ${HANDS}`, s.jk ? `🃏=${G.rankTxt(s.jk.r)}${G.SUIT[s.jk.s]}` : "LOW WINS");
       [1, 2, 3].forEach(p => {
         const [x, y] = this.seat(G, p), n = s.hands[p].length;
         if (s.turn === p && s.phase === "play") { c.fillStyle = "rgba(255,210,63,0.4)"; c.beginPath(); c.arc(x, y, 24, 0, 7); c.fill(); }
@@ -169,10 +169,10 @@
           const k = { s: su, r }, last = s.lastK && s.lastK.s === su && s.lastK.r === r;
           if (last && s.fly) continue;
           const [x, y] = this.slot(G, k), jk = s.jk && s.jk.s === su && s.jk.r === r;
-          G.card(c, x, y, L.cw, jk ? { j: true } : k, true, { hl: last });
+          G.card(c, x, y, L.cw, jk ? { j: true, as: s.jk } : k, true, { hl: last || jk });
         }
       });
-      if (s.fly) { const [tx, ty] = this.slot(G, s.fly.k), e = 1 - Math.pow(1 - Math.min(1, s.fly.t), 3); G.card(c, s.fly.x + (tx - s.fly.x) * e, s.fly.y + (ty - s.fly.y) * e, L.cw, s.jk && s.jk.s === s.fly.k.s && s.jk.r === s.fly.k.r ? { j: true } : s.fly.k, true, { hl: true }); }
+      if (s.fly) { const [tx, ty] = this.slot(G, s.fly.k), e = 1 - Math.pow(1 - Math.min(1, s.fly.t), 3); G.card(c, s.fly.x + (tx - s.fly.x) * e, s.fly.y + (ty - s.fly.y) * e, L.cw, s.jk && s.jk.s === s.fly.k.s && s.jk.r === s.fly.k.r ? { j: true, as: s.jk } : s.fly.k, true, { hl: true }); }
       // picking where the joker goes: glowing outlines on every spot it could fill
       if (s.jSel != null) this.targets(s).forEach(t => {
         const [x, y] = this.slot(G, t); c.strokeStyle = "#ffd23f"; c.lineWidth = 3; rr(c, x - L.cw / 2, y - L.ch / 2, L.cw, L.ch, L.cw * 0.12); c.stroke();
