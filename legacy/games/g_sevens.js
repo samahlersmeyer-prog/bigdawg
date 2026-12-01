@@ -224,7 +224,6 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       s.wait = p === 0 ? 1.4 : 0.9;
     },
     worth: function worth(h, k) {
-      if (k.j) return -60;
       var mine = h.filter(function (x) {
         return x !== k && x.s === k.s && (k.r === 7 || (k.r > 7 ? x.r > k.r : x.r < k.r));
       });
@@ -241,13 +240,21 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           return _this2.legal(s, k);
         });
       if (!opts.length) return this.knock(G, p);
-      opts.sort(function (a, b) {
-        return _this2.worth(h, b) - _this2.worth(h, a) + (Math.random() - 0.5) * 0.5;
-      });
-      var t = opts[0].j ? this.targets(s).sort(function (a, b) {
+      var jt = this.targets(s).filter(function (t) {
+        return !h.some(function (k) {
+          return k.s === t.s && k.r === t.r;
+        });
+      }).sort(function (a, b) {
         return _this2.worth(h, b) - _this2.worth(h, a);
-      })[0] : null;
-      this.play(G, p, h.indexOf(opts[0]), t);
+      })[0];
+      var val = function val(k) {
+        return !k.j ? _this2.worth(h, k) : !jt ? -99 : h.length <= 4 ? 30 : _this2.worth(h, jt) > 3 ? _this2.worth(h, jt) - 2 : -60;
+      };
+      opts.sort(function (a, b) {
+        return val(b) - val(a) + (Math.random() - 0.5) * 0.5;
+      });
+      if (opts[0].j && !jt) opts.push(opts.shift());
+      this.play(G, p, h.indexOf(opts[0]), opts[0].j ? jt : null);
     },
     endHand: function endHand(G) {
       var s = G.s,

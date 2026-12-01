@@ -94,7 +94,6 @@
     },
     // CPU: play the card that opens the most road for its own cards; when a card only helps the others, give away as little as possible.
     worth(h, k) {
-      if (k.j) return -60;                             // CPUs hold the joker until it's their only move
       const mine = h.filter(x => x !== k && x.s === k.s && (k.r === 7 || (k.r > 7 ? x.r > k.r : x.r < k.r)));
       if (mine.length) return mine.length * 3 + Math.max(...mine.map(x => Math.abs(x.r - k.r)));
       return k.r === 7 ? -6 : k.r === 1 || k.r === 13 ? 2 : -(k.r > 7 ? 13 - k.r : k.r - 1);
@@ -102,9 +101,13 @@
     cpu(G, p) {
       const s = G.s, h = s.hands[p], opts = h.filter(k => this.legal(s, k));
       if (!opts.length) return this.knock(G, p);
-      opts.sort((a, b) => this.worth(h, b) - this.worth(h, a) + (Math.random() - 0.5) * 0.5);
-      const t = opts[0].j ? this.targets(s).sort((a, b) => this.worth(h, b) - this.worth(h, a))[0] : null;
-      this.play(G, p, h.indexOf(opts[0]), t);
+      // Joker: never as a card in its own hand (that would kill it); aim it where it opens the most of its own cards.
+      // Play it when that opens road, when the hand is getting short (don't get caught with 50), or when it's the only move.
+      const jt = this.targets(s).filter(t => !h.some(k => k.s === t.s && k.r === t.r)).sort((a, b) => this.worth(h, b) - this.worth(h, a))[0];
+      const val = k => !k.j ? this.worth(h, k) : !jt ? -99 : h.length <= 4 ? 30 : this.worth(h, jt) > 3 ? this.worth(h, jt) - 2 : -60;
+      opts.sort((a, b) => val(b) - val(a) + (Math.random() - 0.5) * 0.5);
+      if (opts[0].j && !jt) opts.push(opts.shift());   // (can't happen when it's the only move: then no target is in its hand)
+      this.play(G, p, h.indexOf(opts[0]), opts[0].j ? jt : null);
     },
     endHand(G) {
       const s = G.s, w = s.winner, left = s.hands.map(h => h.reduce((a, k) => a + PTS(k, s), 0));
