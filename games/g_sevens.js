@@ -1,17 +1,20 @@
 // ---------- 7 Up 7 Down (The Den: the Sevens / Fan Tan card game) ----------
 // You vs three CPU pups, 13 cards each. The 7 of spades opens. On your turn play a 7 to start a suit, or the next card
-// up or down on a suit that's already out (8, 9 ... K going up, 6, 5 ... A going down). If you can play you must; if not, you knock.
+// up or down on a suit that's already out (8, 9 ... K going up, 6, 5 ... A going down). Spades control the board (Sam's family rule):
+// a heart, club or diamond also needs the same rank of spades down (8♥ needs 7♥ and 8♠). If you can play you must; if not, you knock
+// and the player on your left (the next to play) gives you a card of their choice.
 // First one out wins the hand and everyone else takes a point per card left. 3 hands, lowest total wins.
 (function () {
   const NAMES = ["YOU", "REX", "BISCUIT", "DUKE"], FACES = [null, "🐕", ":dawgpog:", "🐶"];
   const HANDS = 3, COLS = [0, 1, 3, 2];              // board columns left to right: ♠ ♥ ♣ ♦ (suit numbers follow G.SUIT)
   const who = p => p === 0 ? "You" : NAMES[p];
+  const HOW = "You vs Rex, Biscuit and Duke, 13 cards each. The 7♠ starts. Build each suit up from its 7 to the K and down to the A. Spades are boss: no other suit can pass them, so the 8♥ needs the 7♥ and the 8♠ down. If a card fits you must play one, but you pick which. Stuck? You knock and the player on your left gives you a card. When Duke is stuck, you pick a card to give him. First one out wins the hand; everyone else takes 1 point per card left. Three hands, lowest total wins. Score: 900 minus 25 per card you got stuck with, +100 for winning the match.";
   const rr = (c, x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
 
   defGame({
     key: "sevens", name: "7 Up 7 Down", icon: "7️⃣", max: 1000, cat: "den",
     blurb: "Build up and down from the 7s. First one out wins.",
-    how: "You vs Rex, Biscuit and Duke, 13 cards each. Whoever holds the 7 of spades starts with it. On your turn, play a 7 to open a new suit, or add the next card to a suit that's already on the table: up from the 7 (8, 9, 10, J, Q, K) or down from it (6, 5, 4, 3, 2, A). If you have a card that fits you have to play one, but you pick which, so hang on to the cards the pups are waiting for. Nothing fits? You knock and it moves on. First one out of cards wins the hand, and everyone else takes 1 point for each card they're stuck with. Three hands, lowest total wins. Score: 900 minus 25 per card you got stuck with, +100 for winning the match.",
+    how: HOW,
     save(G) {
       const s = G.s; if (s.phase !== "play") return null;
       const v = JSON.parse(JSON.stringify(Object.assign({}, s, { btns: [], fly: null, say: [null, null, null, null] })));
@@ -27,14 +30,27 @@
       for (let su = 0; su < 4; su++) for (let r = 1; r <= 13; r++) d.push({ s: su, r });
       for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
       s.hands = [0, 1, 2, 3].map(p => d.slice(p * 13, p * 13 + 13));
-      s.hands[0].sort((a, b) => COLS.indexOf(a.s) - COLS.indexOf(b.s) || a.r - b.r);
+      this.sortMine(s);
       s.lo = [0, 0, 0, 0]; s.hi = [0, 0, 0, 0]; s.first = true; s.lastK = null; s.winner = -1; s.phase = "play"; s.wait = 0.9;
       s.turn = s.hands.findIndex(h => h.some(k => k.s === 0 && k.r === 7));
       s.msg = `${who(s.turn)} ${s.turn ? "has" : "have"} the 7♠ and ${s.turn ? "starts" : "start"}`;
     },
+    sortMine(s) { s.hands[0].sort((a, b) => COLS.indexOf(a.s) - COLS.indexOf(b.s) || a.r - b.r); },
+    // Spades control the board: a non-spade card also needs the same rank of spades already down (8♥ needs 7♥ and 8♠).
     legal(s, k) {
       if (s.first) return k.s === 0 && k.r === 7;
-      return s.lo[k.s] ? k.r === s.lo[k.s] - 1 || k.r === s.hi[k.s] + 1 : k.r === 7;
+      if (!s.lo[k.s]) return k.r === 7;                // 7♠ is always down after the first play
+      const up = k.r === s.hi[k.s] + 1, dn = k.r === s.lo[k.s] - 1;
+      if (k.s === 0) return up || dn;
+      return (up && k.r <= s.hi[0]) || (dn && k.r >= s.lo[0]);
+    },
+    // how far a card is from being playable (0 = playable now)
+    dist(s, k) {
+      if (this.legal(s, k)) return 0;
+      const lo = s.lo[k.s] || 8, hi = s.hi[k.s] || 6;
+      let d = k.r > 7 ? k.r - hi : lo - k.r;
+      if (k.s) d = Math.max(d, k.r > 7 ? k.r - s.hi[0] : s.lo[0] - k.r);
+      return d;
     },
     say(s, p, txt) { s.say[p] = { txt, t: 1.4 }; },
     seat(G, p) { return p === 0 ? [G.W / 2, G.H - 90] : [G.W * (2 * p - 1) / 6, 60]; },
@@ -47,7 +63,22 @@
       if (s.hands[p].length === 1 && p) this.say(s, p, "1 left!");
       s.turn = (s.turn + 1) % 4; s.wait = p === 0 ? 0.7 : 0.9;
     },
-    knock(G, p) { const s = G.s; this.say(s, p, "Knock ✊"); s.msg = `${who(p)} can't play`; s.turn = (s.turn + 1) % 4; s.wait = p === 0 ? 1.2 : 0.8; },
+    // Stuck: knock, and the player on your left (next to play) hands you a card of their choice.
+    knock(G, p) {
+      const s = G.s, g = (p + 1) % 4; this.say(s, p, "Knock ✊");
+      if (g === 0) { s.phase = "give"; s.giveTo = p; s.msg = `${NAMES[p][0] + NAMES[p].slice(1).toLowerCase()} can't play. Tap a card to give ${p === 3 ? "him" : "them"}.`; return; }
+      // CPU gives its most stuck card (one it can't play soon), never one it could play now
+      const h = s.hands[g], best = h.reduce((b, k, i) => this.dist(s, k) > this.dist(s, h[b]) ? i : b, 0);
+      this.give(G, g, p, best);
+    },
+    give(G, g, p, i) {
+      const s = G.s, k = s.hands[g].splice(i, 1)[0], ct = `${G.rankTxt(k.r)}${G.SUIT[k.s]}`;
+      s.hands[p].push(k); if (p === 0) this.sortMine(s);
+      const nm = q => NAMES[q][0] + NAMES[q].slice(1).toLowerCase();
+      s.msg = p === 0 ? `You can't play. ${nm(g)} gives you the ${ct}` : g === 0 ? `You gave ${nm(p)} the ${ct}` : `${nm(p)} can't play and takes a card from ${nm(g)}`;
+      if (!s.hands[g].length) { s.winner = g; s.phase = "handEnd"; s.wait = 1.3; return; }
+      s.phase = "play"; s.giveTo = null; s.turn = (p + 1) % 4; s.wait = p === 0 ? 1.4 : 0.9;
+    },
     // CPU: play the card that opens the most road for its own cards; when a card only helps the others, give away as little as possible.
     worth(h, k) {
       const mine = h.filter(x => x !== k && x.s === k.s && (k.r === 7 || (k.r > 7 ? x.r > k.r : x.r < k.r)));
@@ -124,14 +155,15 @@
       if (s.fly) { const [tx, ty] = this.slot(G, s.fly.k), e = 1 - Math.pow(1 - Math.min(1, s.fly.t), 3); G.card(c, s.fly.x + (tx - s.fly.x) * e, s.fly.y + (ty - s.fly.y) * e, L.cw, s.fly.k, true, { hl: true }); }
       if (s.msg) { c.fillStyle = "rgba(255,255,255,0.92)"; c.font = "700 13px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(s.msg, W / 2, H - 172, W - 20); }
       // your hand
-      const myTurn = s.turn === 0 && s.phase === "play", n = s.hands[0].length;
+      const myTurn = s.turn === 0 && s.phase === "play", giving = s.phase === "give", n = s.hands[0].length;
       s.hands[0].forEach((k, i) => {
-        const [x, y, w, st] = this.handPos(G, i), ok = myTurn && this.legal(s, k), end = i === n - 1;
+        const [x, y, w, st] = this.handPos(G, i), ok = giving || (myTurn && this.legal(s, k)), end = i === n - 1;
         G.card(c, x, y - (ok ? 14 : 0), w, k, true, { dim: myTurn && !ok, hl: ok });
         s.btns.push({ x: x - w / 2, y: y - w * 0.7 - 14, w: end ? w : Math.max(st, 18), h: w * 1.4 + 14, i });
       });
       if (s.say[0]) G.text(c, s.say[0].txt, W / 2, H - 150, 11, "#ffd23f");
       if (myTurn) G.text(c, "YOUR TURN · TAP A GLOWING CARD", W / 2, H - 22, 8, "#ffd23f");
+      if (giving) G.text(c, `TAP A CARD TO GIVE ${NAMES[s.giveTo]}`, W / 2, H - 22, 8, "#ffd23f");
       if (s.phase === "between" || s.phase === "scoring" || s.phase === "over") {
         c.fillStyle = "rgba(0,0,0,0.7)"; c.fillRect(0, 0, W, H);
         const w = s.last ? s.last.w : s.winner;
@@ -144,9 +176,13 @@
       const s = G.s, hits = s.btns.filter(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (!hits.length) return;
       const b = hits[hits.length - 1];                // cards overlap left to right, so the last hit is the one on top
       if (b.k === "nexthand") return this.deal(G);
+      if (s.phase === "give" && b.i != null) return this.give(G, 0, s.giveTo, b.i);
       if (s.turn !== 0 || s.phase !== "play" || s.wait > 0) return;
       const k = s.hands[0][b.i];
-      if (!this.legal(s, k)) { s.msg = s.first ? "The 7♠ has to go first" : `${G.rankTxt(k.r)}${G.SUIT[k.s]} doesn't fit yet`; G.buzz(); return; }
+      if (!this.legal(s, k)) {
+        const fits = s.lo[k.s] && (k.r === s.hi[k.s] + 1 || k.r === s.lo[k.s] - 1);
+        s.msg = s.first ? "The 7♠ has to go first" : fits && k.s ? `Needs the ${G.rankTxt(k.r)}♠ down first` : `${G.rankTxt(k.r)}${G.SUIT[k.s]} doesn't fit yet`; G.buzz(); return;
+      }
       this.play(G, 0, b.i);
     }
   });

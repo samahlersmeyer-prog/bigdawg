@@ -16,6 +16,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   var who = function who(p) {
     return p === 0 ? "You" : NAMES[p];
   };
+  var HOW = "You vs Rex, Biscuit and Duke, 13 cards each. The 7♠ starts. Build each suit up from its 7 to the K and down to the A. Spades are boss: no other suit can pass them, so the 8♥ needs the 7♥ and the 8♠ down. If a card fits you must play one, but you pick which. Stuck? You knock and the player on your left gives you a card. When Duke is stuck, you pick a card to give him. First one out wins the hand; everyone else takes 1 point per card left. Three hands, lowest total wins. Score: 900 minus 25 per card you got stuck with, +100 for winning the match.";
   var rr = function rr(c, x, y, w, h, r) {
     c.beginPath();
     if (c.roundRect) c.roundRect(x, y, w, h, r);else c.rect(x, y, w, h);
@@ -27,7 +28,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     max: 1000,
     cat: "den",
     blurb: "Build up and down from the 7s. First one out wins.",
-    how: "You vs Rex, Biscuit and Duke, 13 cards each. Whoever holds the 7 of spades starts with it. On your turn, play a 7 to open a new suit, or add the next card to a suit that's already on the table: up from the 7 (8, 9, 10, J, Q, K) or down from it (6, 5, 4, 3, 2, A). If you have a card that fits you have to play one, but you pick which, so hang on to the cards the pups are waiting for. Nothing fits? You knock and it moves on. First one out of cards wins the hand, and everyone else takes 1 point for each card they're stuck with. Three hands, lowest total wins. Score: 900 minus 25 per card you got stuck with, +100 for winning the match.",
+    how: HOW,
     save: function save(G) {
       var s = G.s;
       if (s.phase !== "play") return null;
@@ -75,9 +76,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       s.hands = [0, 1, 2, 3].map(function (p) {
         return d.slice(p * 13, p * 13 + 13);
       });
-      s.hands[0].sort(function (a, b) {
-        return COLS.indexOf(a.s) - COLS.indexOf(b.s) || a.r - b.r;
-      });
+      this.sortMine(s);
       s.lo = [0, 0, 0, 0];
       s.hi = [0, 0, 0, 0];
       s.first = true;
@@ -92,9 +91,26 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       });
       s.msg = "".concat(who(s.turn), " ").concat(s.turn ? "has" : "have", " the 7\u2660 and ").concat(s.turn ? "starts" : "start");
     },
+    sortMine: function sortMine(s) {
+      s.hands[0].sort(function (a, b) {
+        return COLS.indexOf(a.s) - COLS.indexOf(b.s) || a.r - b.r;
+      });
+    },
     legal: function legal(s, k) {
       if (s.first) return k.s === 0 && k.r === 7;
-      return s.lo[k.s] ? k.r === s.lo[k.s] - 1 || k.r === s.hi[k.s] + 1 : k.r === 7;
+      if (!s.lo[k.s]) return k.r === 7;
+      var up = k.r === s.hi[k.s] + 1,
+        dn = k.r === s.lo[k.s] - 1;
+      if (k.s === 0) return up || dn;
+      return up && k.r <= s.hi[0] || dn && k.r >= s.lo[0];
+    },
+    dist: function dist(s, k) {
+      if (this.legal(s, k)) return 0;
+      var lo = s.lo[k.s] || 8,
+        hi = s.hi[k.s] || 6;
+      var d = k.r > 7 ? k.r - hi : lo - k.r;
+      if (k.s) d = Math.max(d, k.r > 7 ? k.r - s.hi[0] : s.lo[0] - k.r);
+      return d;
     },
     say: function say(s, p, txt) {
       s.say[p] = {
@@ -131,11 +147,42 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       s.wait = p === 0 ? 0.7 : 0.9;
     },
     knock: function knock(G, p) {
-      var s = G.s;
+      var _this = this;
+      var s = G.s,
+        g = (p + 1) % 4;
       this.say(s, p, "Knock ✊");
-      s.msg = "".concat(who(p), " can't play");
-      s.turn = (s.turn + 1) % 4;
-      s.wait = p === 0 ? 1.2 : 0.8;
+      if (g === 0) {
+        s.phase = "give";
+        s.giveTo = p;
+        s.msg = "".concat(NAMES[p][0] + NAMES[p].slice(1).toLowerCase(), " can't play. Tap a card to give ").concat(p === 3 ? "him" : "them", ".");
+        return;
+      }
+      var h = s.hands[g],
+        best = h.reduce(function (b, k, i) {
+          return _this.dist(s, k) > _this.dist(s, h[b]) ? i : b;
+        }, 0);
+      this.give(G, g, p, best);
+    },
+    give: function give(G, g, p, i) {
+      var s = G.s,
+        k = s.hands[g].splice(i, 1)[0],
+        ct = "".concat(G.rankTxt(k.r)).concat(G.SUIT[k.s]);
+      s.hands[p].push(k);
+      if (p === 0) this.sortMine(s);
+      var nm = function nm(q) {
+        return NAMES[q][0] + NAMES[q].slice(1).toLowerCase();
+      };
+      s.msg = p === 0 ? "You can't play. ".concat(nm(g), " gives you the ").concat(ct) : g === 0 ? "You gave ".concat(nm(p), " the ").concat(ct) : "".concat(nm(p), " can't play and takes a card from ").concat(nm(g));
+      if (!s.hands[g].length) {
+        s.winner = g;
+        s.phase = "handEnd";
+        s.wait = 1.3;
+        return;
+      }
+      s.phase = "play";
+      s.giveTo = null;
+      s.turn = (p + 1) % 4;
+      s.wait = p === 0 ? 1.4 : 0.9;
     },
     worth: function worth(h, k) {
       var mine = h.filter(function (x) {
@@ -147,15 +194,15 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       return k.r === 7 ? -6 : k.r === 1 || k.r === 13 ? 2 : -(k.r > 7 ? 13 - k.r : k.r - 1);
     },
     cpu: function cpu(G, p) {
-      var _this = this;
+      var _this2 = this;
       var s = G.s,
         h = s.hands[p],
         opts = h.filter(function (k) {
-          return _this.legal(s, k);
+          return _this2.legal(s, k);
         });
       if (!opts.length) return this.knock(G, p);
       opts.sort(function (a, b) {
-        return _this.worth(h, b) - _this.worth(h, a) + (Math.random() - 0.5) * 0.5;
+        return _this2.worth(h, b) - _this2.worth(h, a) + (Math.random() - 0.5) * 0.5;
       });
       this.play(G, p, h.indexOf(opts[0]));
     },
@@ -185,7 +232,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       s.phase = "between";
     },
     update: function update(G, dt) {
-      var _this2 = this;
+      var _this3 = this;
       var s = G.s;
       s.t += dt;
       s.say.forEach(function (b, i) {
@@ -208,7 +255,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       }
       if (s.phase !== "play") return;
       if (s.turn !== 0) this.cpu(G, s.turn);else if (!s.hands[0].some(function (k) {
-        return _this2.legal(s, k);
+        return _this3.legal(s, k);
       })) this.knock(G, 0);
     },
     L: function L(G) {
@@ -244,7 +291,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       return [L.W / 2 + (i - (n - 1) / 2) * st, L.H - 90, L.hw, st];
     },
     draw: function draw(G, c) {
-      var _this3 = this;
+      var _this4 = this;
       var s = G.s,
         L = this.L(G),
         W = L.W,
@@ -257,10 +304,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       c.fillRect(0, 0, W, H);
       G.hud(c, "YOU ".concat(s.score[0]), "HAND ".concat(s.hand, " OF ").concat(HANDS), "LOW WINS");
       [1, 2, 3].forEach(function (p) {
-        var _this3$seat = _this3.seat(G, p),
-          _this3$seat2 = _slicedToArray(_this3$seat, 2),
-          x = _this3$seat2[0],
-          y = _this3$seat2[1],
+        var _this4$seat = _this4.seat(G, p),
+          _this4$seat2 = _slicedToArray(_this4$seat, 2),
+          x = _this4$seat2[0],
+          y = _this4$seat2[1],
           n = s.hands[p].length;
         if (s.turn === p && s.phase === "play") {
           c.fillStyle = "rgba(255,210,63,0.4)";
@@ -288,13 +335,13 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       });
       COLS.forEach(function (su) {
         if (!s.lo[su]) {
-          var _this3$slot = _this3.slot(G, {
+          var _this4$slot = _this4.slot(G, {
               s: su,
               r: 7
             }),
-            _this3$slot2 = _slicedToArray(_this3$slot, 2),
-            x = _this3$slot2[0],
-            y = _this3$slot2[1];
+            _this4$slot2 = _slicedToArray(_this4$slot, 2),
+            x = _this4$slot2[0],
+            y = _this4$slot2[1];
           c.strokeStyle = "rgba(255,255,255,0.3)";
           c.lineWidth = 2;
           c.setLineDash([5, 4]);
@@ -315,10 +362,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             },
             last = s.lastK && s.lastK.s === su && s.lastK.r === r;
           if (last && s.fly) continue;
-          var _this3$slot3 = _this3.slot(G, k),
-            _this3$slot4 = _slicedToArray(_this3$slot3, 2),
-            _x = _this3$slot4[0],
-            _y = _this3$slot4[1];
+          var _this4$slot3 = _this4.slot(G, k),
+            _this4$slot4 = _slicedToArray(_this4$slot3, 2),
+            _x = _this4$slot4[0],
+            _y = _this4$slot4[1];
           G.card(c, _x, _y, L.cw, k, true, {
             hl: last
           });
@@ -342,15 +389,16 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         c.fillText(s.msg, W / 2, H - 172, W - 20);
       }
       var myTurn = s.turn === 0 && s.phase === "play",
+        giving = s.phase === "give",
         n = s.hands[0].length;
       s.hands[0].forEach(function (k, i) {
-        var _this3$handPos = _this3.handPos(G, i),
-          _this3$handPos2 = _slicedToArray(_this3$handPos, 4),
-          x = _this3$handPos2[0],
-          y = _this3$handPos2[1],
-          w = _this3$handPos2[2],
-          st = _this3$handPos2[3],
-          ok = myTurn && _this3.legal(s, k),
+        var _this4$handPos = _this4.handPos(G, i),
+          _this4$handPos2 = _slicedToArray(_this4$handPos, 4),
+          x = _this4$handPos2[0],
+          y = _this4$handPos2[1],
+          w = _this4$handPos2[2],
+          st = _this4$handPos2[3],
+          ok = giving || myTurn && _this4.legal(s, k),
           end = i === n - 1;
         G.card(c, x, y - (ok ? 14 : 0), w, k, true, {
           dim: myTurn && !ok,
@@ -366,6 +414,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       });
       if (s.say[0]) G.text(c, s.say[0].txt, W / 2, H - 150, 11, "#ffd23f");
       if (myTurn) G.text(c, "YOUR TURN · TAP A GLOWING CARD", W / 2, H - 22, 8, "#ffd23f");
+      if (giving) G.text(c, "TAP A CARD TO GIVE ".concat(NAMES[s.giveTo]), W / 2, H - 22, 8, "#ffd23f");
       if (s.phase === "between" || s.phase === "scoring" || s.phase === "over") {
         c.fillStyle = "rgba(0,0,0,0.7)";
         c.fillRect(0, 0, W, H);
@@ -397,10 +446,12 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       if (!hits.length) return;
       var b = hits[hits.length - 1];
       if (b.k === "nexthand") return this.deal(G);
+      if (s.phase === "give" && b.i != null) return this.give(G, 0, s.giveTo, b.i);
       if (s.turn !== 0 || s.phase !== "play" || s.wait > 0) return;
       var k = s.hands[0][b.i];
       if (!this.legal(s, k)) {
-        s.msg = s.first ? "The 7♠ has to go first" : "".concat(G.rankTxt(k.r)).concat(G.SUIT[k.s], " doesn't fit yet");
+        var fits = s.lo[k.s] && (k.r === s.hi[k.s] + 1 || k.r === s.lo[k.s] - 1);
+        s.msg = s.first ? "The 7♠ has to go first" : fits && k.s ? "Needs the ".concat(G.rankTxt(k.r), "\u2660 down first") : "".concat(G.rankTxt(k.r)).concat(G.SUIT[k.s], " doesn't fit yet");
         G.buzz();
         return;
       }

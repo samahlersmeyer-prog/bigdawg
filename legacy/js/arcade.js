@@ -936,7 +936,7 @@ var ARC_BLURB = {
 var ARC_ORDER = ["unfair", "pede", "cube", "sgroups", "hive", "pips", "sudoku", "euchre", "crib", "crazy", "sevens", "rummy", "skipbo", "solitaire", "topdogs", "leash", "boneball", "mahjong", "party", "pupman", "pupshot", "blumji", "squad", "dig", "mjrush", "mjzen", "trap", "dash", "zoomies", "snake", "fetch", "mad", "drive", "hop", "blocks", "cross", "harvest", "td", "dvz", "pop", "trail", "putt", "putt18", "smash", "jump", "drip", "seven", "duck", "derby", "dawgball", "kickret", "fg", "hoops", "pks", "tennis", "volley", "punch", "airhockey", "golf", "golf18", "archery", "darts", "bowl", "pool", "swim", "shred"];
 var FRESH = {
   hook: ["upd", "2026-11-26"],
-  sevens: ["new", "2026-11-26"],
+  sevens: ["upd", "2026-11-30"],
   boom: ["new", "2026-11-26"],
   cab: ["new", "2026-11-26"],
   dash: ["upd", "2026-11-26"],
@@ -3392,7 +3392,7 @@ defGameMeta([{
   "name": "7 Up 7 Down",
   "icon": "7️⃣",
   "blurb": "Build up and down from the 7s. First one out wins.",
-  "how": "You vs Rex, Biscuit and Duke, 13 cards each. Whoever holds the 7 of spades starts with it. On your turn, play a 7 to open a new suit, or add the next card to a suit that's already on the table: up from the 7 (8, 9, 10, J, Q, K) or down from it (6, 5, 4, 3, 2, A). If you have a card that fits you have to play one, but you pick which, so hang on to the cards the pups are waiting for. Nothing fits? You knock and it moves on. First one out of cards wins the hand, and everyone else takes 1 point for each card they're stuck with. Three hands, lowest total wins. Score: 900 minus 25 per card you got stuck with, +100 for winning the match.",
+  "how": "You vs Rex, Biscuit and Duke, 13 cards each. The 7♠ starts. Build each suit up from its 7 to the K and down to the A. Spades are boss: no other suit can pass them, so the 8♥ needs the 7♥ and the 8♠ down. If a card fits you must play one, but you pick which. Stuck? You knock and the player on your left gives you a card. When Duke is stuck, you pick a card to give him. First one out wins the hand; everyone else takes 1 point per card left. Three hands, lowest total wins. Score: 900 minus 25 per card you got stuck with, +100 for winning the match.",
   "cat": "den",
   "max": 1000
 }, {
