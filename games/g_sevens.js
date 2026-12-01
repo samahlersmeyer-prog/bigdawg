@@ -10,8 +10,9 @@
   const NAMES = ["YOU", "REX", "BISCUIT", "DUKE"], FACES = [null, "🐕", ":dawgpog:", "🐶"];
   const HANDS = 3, COLS = [0, 1, 3, 2];              // board columns left to right: ♠ ♥ ♣ ♦ (suit numbers follow G.SUIT)
   const who = p => p === 0 ? "You" : NAMES[p];
-  const HOW = "You vs Rex, Biscuit and Duke. The 7♠ starts. Build each suit up from its 7 to the K and down to the A. Spades are boss: the 8♥ needs the 7♥ and the 8♠ down. If a card fits you must play one. The 🃏 joker is wild: play it as any card that fits (you must if it's your only move), and the real card it covers is dead. Stuck? The player on your left gives you a card; when Duke is stuck, you give him one. First one out wins the hand. Cards left count against you: 2-7 = 5, 8-10 and faces = 10, A = 20, joker = 50. Three hands, low total wins. Score: 900 minus 2 per point, +100 for winning.";
-  const PTS = k => k.j ? 50 : k.r === 1 ? 20 : k.r >= 8 ? 10 : 5;
+  const HOW = "You vs Rex, Biscuit and Duke. The 7♠ starts. Build each suit up from its 7 to the K and down to the A. Spades are boss: the 8♥ needs the 7♥ and the 8♠ down. If a card fits you must play one. The 🃏 joker is wild: play it as any card that fits (you must if it's your only move), and the real card it covers is dead and worth 50 if you're stuck with it (marked DEAD 50 in your hand). Stuck? The player on your left gives you a card; when Duke is stuck, you give him one. First one out wins the hand. Cards left count against you: 2-7 = 5, 8-10 and faces = 10, A = 20, joker = 50. Three hands, low total wins. Score: 900 minus 2 per point, +100 for winning.";
+  const isDead = (s, k) => !!s.jk && !k.j && s.jk.s === k.s && s.jk.r === k.r;
+  const PTS = (k, s) => k.j || isDead(s, k) ? 50 : k.r === 1 ? 20 : k.r >= 8 ? 10 : 5;
   const rr = (c, x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
 
   defGame({
@@ -69,7 +70,7 @@
       if (j) s.jk = { s: k.s, r: k.r };
       if (k.r === 7) s.lo[k.s] = s.hi[k.s] = 7; else if (k.r < 7) s.lo[k.s] = k.r; else s.hi[k.s] = k.r;
       s.first = false; s.lastK = k; s.fly = { k, x: from[0], y: from[1], t: 0 }; G.sfx("pop");
-      s.msg = `${who(p)} played ${j ? "the 🃏 as the " : ""}${G.rankTxt(k.r)}${G.SUIT[k.s]}`;
+      s.msg = j ? `${who(p)}: 🃏 as ${G.rankTxt(k.r)}${G.SUIT[k.s]} · real ${G.rankTxt(k.r)}${G.SUIT[k.s]} is DEAD (50)` : `${who(p)} played ${G.rankTxt(k.r)}${G.SUIT[k.s]}`;
       if (!s.hands[p].length) { s.winner = p; s.phase = "handEnd"; s.wait = 1.3; return; }
       if (s.hands[p].length === 1 && p) this.say(s, p, "1 left!");
       s.turn = (s.turn + 1) % 4; s.wait = p === 0 ? 0.7 : 0.9;
@@ -105,8 +106,9 @@
       this.play(G, p, h.indexOf(opts[0]), t);
     },
     endHand(G) {
-      const s = G.s, w = s.winner, left = s.hands.map(h => h.reduce((a, k) => a + PTS(k), 0));
-      left.forEach((n, p) => s.score[p] += n); s.last = { w, left };
+      const s = G.s, w = s.winner, left = s.hands.map(h => h.reduce((a, k) => a + PTS(k, s), 0));
+      left.forEach((n, p) => s.score[p] += n);
+      s.last = { w, left, dead: s.jk ? s.hands.findIndex(h => h.some(k => isDead(s, k))) : -1 };
       G.sfx(w === 0 ? "win" : "lose");
       if (s.hand >= HANDS) {
         s.phase = "over"; const low = Math.min(...s.score), won = s.score[0] === low;
@@ -179,6 +181,11 @@
       s.hands[0].forEach((k, i) => {
         const [x, y, w, st] = this.handPos(G, i), ok = giving || (myTurn && this.legal(s, k)), end = i === n - 1;
         G.card(c, x, y - (ok ? 14 : 0), w, k, true, { dim: myTurn && !ok, hl: ok });
+        if (isDead(s, k)) {                            // the card the joker covered: can never be played, counts 50
+          c.fillStyle = "#d32f2f"; rr(c, x - w / 2 + 2, y - (ok ? 14 : 0) - w * 0.7 - 20, Math.min(w, Math.max(st, 30)) - 4, 18, 9); c.fill();
+          c.fillStyle = "#fff"; c.font = "900 10px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+          c.fillText(end || st >= 40 ? "DEAD 50" : "50", x - w / 2 + Math.min(w, Math.max(st, 30)) / 2, y - (ok ? 14 : 0) - w * 0.7 - 11);
+        }
         s.btns.push({ x: x - w / 2, y: y - w * 0.7 - 14, w: end ? w : Math.max(st, 18), h: w * 1.4 + 14, i });
       });
       if (s.say[0]) G.text(c, s.say[0].txt, W / 2, H - 150, 11, "#ffd23f");
@@ -189,6 +196,7 @@
         const w = s.last ? s.last.w : s.winner;
         G.banner(c, w === 0 ? "YOU WENT OUT!" : `${NAMES[w]} WENT OUT`, w === 0 ? "#ffd23f" : "#fff", H * 0.28, 15);
         if (s.last) [0, 1, 2, 3].forEach((p, i) => G.text(c, `${NAMES[p]}  +${s.last.left[p]}  =  ${s.score[p]}`, W / 2, H * 0.4 + i * 28, 11, p === 0 ? "#ffd23f" : "#fff"));
+        if (s.last && s.last.dead >= 0) G.text(c, `${who(s.last.dead)} got stuck with the dead ${G.rankTxt(s.jk.r)}${G.SUIT[s.jk.s]} (+50)`, W / 2, H * 0.4 + 4 * 28 + 4, 8, "#ff8a80");
         if (s.phase === "between") { c.fillStyle = "#ffd23f"; rr(c, W / 2 - 90, H * 0.66, 180, 48, 24); c.fill(); G.text(c, "NEXT HAND", W / 2, H * 0.66 + 24, 12, "#222"); s.btns = [{ x: W / 2 - 90, y: H * 0.66, w: 180, h: 48, k: "nexthand" }]; }
       }
     },

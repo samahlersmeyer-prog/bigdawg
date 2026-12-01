@@ -16,9 +16,12 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   var who = function who(p) {
     return p === 0 ? "You" : NAMES[p];
   };
-  var HOW = "You vs Rex, Biscuit and Duke. The 7♠ starts. Build each suit up from its 7 to the K and down to the A. Spades are boss: the 8♥ needs the 7♥ and the 8♠ down. If a card fits you must play one. The 🃏 joker is wild: play it as any card that fits (you must if it's your only move), and the real card it covers is dead. Stuck? The player on your left gives you a card; when Duke is stuck, you give him one. First one out wins the hand. Cards left count against you: 2-7 = 5, 8-10 and faces = 10, A = 20, joker = 50. Three hands, low total wins. Score: 900 minus 2 per point, +100 for winning.";
-  var PTS = function PTS(k) {
-    return k.j ? 50 : k.r === 1 ? 20 : k.r >= 8 ? 10 : 5;
+  var HOW = "You vs Rex, Biscuit and Duke. The 7♠ starts. Build each suit up from its 7 to the K and down to the A. Spades are boss: the 8♥ needs the 7♥ and the 8♠ down. If a card fits you must play one. The 🃏 joker is wild: play it as any card that fits (you must if it's your only move), and the real card it covers is dead and worth 50 if you're stuck with it (marked DEAD 50 in your hand). Stuck? The player on your left gives you a card; when Duke is stuck, you give him one. First one out wins the hand. Cards left count against you: 2-7 = 5, 8-10 and faces = 10, A = 20, joker = 50. Three hands, low total wins. Score: 900 minus 2 per point, +100 for winning.";
+  var isDead = function isDead(s, k) {
+    return !!s.jk && !k.j && s.jk.s === k.s && s.jk.r === k.r;
+  };
+  var PTS = function PTS(k, s) {
+    return k.j || isDead(s, k) ? 50 : k.r === 1 ? 20 : k.r >= 8 ? 10 : 5;
   };
   var rr = function rr(c, x, y, w, h, r) {
     c.beginPath();
@@ -168,7 +171,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         t: 0
       };
       G.sfx("pop");
-      s.msg = "".concat(who(p), " played ").concat(j ? "the 🃏 as the " : "").concat(G.rankTxt(k.r)).concat(G.SUIT[k.s]);
+      s.msg = j ? "".concat(who(p), ": \uD83C\uDCCF as ").concat(G.rankTxt(k.r)).concat(G.SUIT[k.s], " \xB7 real ").concat(G.rankTxt(k.r)).concat(G.SUIT[k.s], " is DEAD (50)") : "".concat(who(p), " played ").concat(G.rankTxt(k.r)).concat(G.SUIT[k.s]);
       if (!s.hands[p].length) {
         s.winner = p;
         s.phase = "handEnd";
@@ -248,7 +251,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         w = s.winner,
         left = s.hands.map(function (h) {
           return h.reduce(function (a, k) {
-            return a + PTS(k);
+            return a + PTS(k, s);
           }, 0);
         });
       left.forEach(function (n, p) {
@@ -256,7 +259,12 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       });
       s.last = {
         w: w,
-        left: left
+        left: left,
+        dead: s.jk ? s.hands.findIndex(function (h) {
+          return h.some(function (k) {
+            return isDead(s, k);
+          });
+        }) : -1
       };
       G.sfx(w === 0 ? "win" : "lose");
       if (s.hand >= HANDS) {
@@ -468,6 +476,16 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           dim: myTurn && !ok,
           hl: ok
         });
+        if (isDead(s, k)) {
+          c.fillStyle = "#d32f2f";
+          rr(c, x - w / 2 + 2, y - (ok ? 14 : 0) - w * 0.7 - 20, Math.min(w, Math.max(st, 30)) - 4, 18, 9);
+          c.fill();
+          c.fillStyle = "#fff";
+          c.font = "900 10px system-ui, sans-serif";
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText(end || st >= 40 ? "DEAD 50" : "50", x - w / 2 + Math.min(w, Math.max(st, 30)) / 2, y - (ok ? 14 : 0) - w * 0.7 - 11);
+        }
         s.btns.push({
           x: x - w / 2,
           y: y - w * 0.7 - 14,
@@ -487,6 +505,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         if (s.last) [0, 1, 2, 3].forEach(function (p, i) {
           return G.text(c, "".concat(NAMES[p], "  +").concat(s.last.left[p], "  =  ").concat(s.score[p]), W / 2, H * 0.4 + i * 28, 11, p === 0 ? "#ffd23f" : "#fff");
         });
+        if (s.last && s.last.dead >= 0) G.text(c, "".concat(who(s.last.dead), " got stuck with the dead ").concat(G.rankTxt(s.jk.r)).concat(G.SUIT[s.jk.s], " (+50)"), W / 2, H * 0.4 + 4 * 28 + 4, 8, "#ff8a80");
         if (s.phase === "between") {
           c.fillStyle = "#ffd23f";
           rr(c, W / 2 - 90, H * 0.66, 180, 48, 24);
