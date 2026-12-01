@@ -2934,9 +2934,9 @@ G.card = function (c, x, y, w, card, up) {
     rr(-w / 2, -h / 2, w, h, r);
     c.stroke();
     var red = card.s === 1 || card.s === 2,
-      col = red ? "#d32f2f" : "#1a1a1a",
-      rk = G.rankTxt(card.r),
-      su = G.SUIT[card.s];
+      col = card.j ? "#6a1b9a" : red ? "#d32f2f" : "#1a1a1a",
+      rk = card.j ? "JK" : G.rankTxt(card.r),
+      su = card.j ? "★" : G.SUIT[card.s];
     c.fillStyle = col;
     c.textAlign = "center";
     c.textBaseline = "middle";
@@ -2952,7 +2952,7 @@ G.card = function (c, x, y, w, card, up) {
     c.font = "".concat(Math.round(fs * 0.9), "px system-ui, sans-serif");
     c.fillText(su, -w / 2 + w * 0.2, -h / 2 + fs * 1.65);
     c.restore();
-    if (card.r >= 11 && card.r <= 13) {
+    if (card.j) G.emoji(c, "🃏", 0, h * 0.04, w * 0.5);else if (card.r >= 11 && card.r <= 13) {
       c.fillStyle = red ? "rgba(211,47,47,0.1)" : "rgba(0,0,0,0.07)";
       rr(-w * 0.28, -h * 0.28, w * 0.56, h * 0.56, 6);
       c.fill();
@@ -3392,7 +3392,7 @@ defGameMeta([{
   "name": "7 Up 7 Down",
   "icon": "7️⃣",
   "blurb": "Build up and down from the 7s. First one out wins.",
-  "how": "You vs Rex, Biscuit and Duke, 13 cards each. The 7♠ starts. Build each suit up from its 7 to the K and down to the A. Spades are boss: no other suit can pass them, so the 8♥ needs the 7♥ and the 8♠ down. If a card fits you must play one, but you pick which. Stuck? You knock and the player on your left gives you a card. When Duke is stuck, you pick a card to give him. First one out wins the hand; everyone else takes 1 point per card left. Three hands, lowest total wins. Score: 900 minus 25 per card you got stuck with, +100 for winning the match.",
+  "how": "You vs Rex, Biscuit and Duke. The 7♠ starts. Build each suit up from its 7 to the K and down to the A. Spades are boss: the 8♥ needs the 7♥ and the 8♠ down. If a card fits you must play one. The 🃏 joker is wild: play it as any card that fits (you must if it's your only move), and the real card it covers is dead. Stuck? The player on your left gives you a card; when Duke is stuck, you give him one. First one out wins the hand. Cards left count against you: 2-7 = 5, 8-10 and faces = 10, A = 20, joker = 50. Three hands, low total wins. Score: 900 minus 2 per point, +100 for winning.",
   "cat": "den",
   "max": 1000
 }, {
