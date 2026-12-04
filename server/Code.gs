@@ -1090,10 +1090,10 @@ const ARCADE_GAMES = { zoomies: 300, snake: 999, fetch: 99999, pupman: 999999, p
   td: 99999, pop: 99999, trail: 9999, archery: 100, golf18: 144, party: 1500, dash: 999999, harvest: 99999, dvz: 99999, trap: 999999, euchre: 300, crib: 500,
   sgroups: 1000, hive: 999, sudoku: 3000, pips: 3000, crazy: 2000, sevens: 1000, rummy: 800, skipbo: 500, topdogs: 1000, leash: 1000, mahjong: 1500, mjrush: 999999, mjzen: 999999,
   squad: 999999, dig: 999999, solitaire: 1000, boneball: 1000,
-  seven: 999, pupshot: 99999, blumji: 99999, dlords: 99999, links: 1000, midi: 1000, guess: 1000, waffle: 1000, scapes: 1000, hook: 99999, fall: 99999, cliff: 99999, unfair: 99999, pede: 999999, cube: 999999, feud: 1000, boom: 9999, cab: 99999 }; // dlords: Dawg Lords' fresh board (old 'lords' rows were from earlier versions)
+  seven: 999, pupshot: 99999, blumji: 99999, dlords: 99999, links: 1000, midi: 1000, guess: 1000, waffle: 1000, scapes: 1000, hook: 99999, fall: 99999, cliff: 99999, unfair: 99999, pede: 999999, cube: 999999, feud: 1000, boom: 9999, cab: 99999, digd: 1000 }; // dlords: Dawg Lords' fresh board (old 'lords' rows were from earlier versions)
 const DEN_SINCE = '2026-10-28'; // daily Den boards start fresh with the chill scoring
-const DEN_DAILY = { sgroups: true, hive: true, sudoku: true, pips: true, topdogs: true, leash: true, mahjong: true, boneball: true, links: true, midi: true, guess: true, waffle: true, scapes: true, feud: true }; // daily Den puzzles get a today-only board too
-const GOTD_POOL = Object.keys(ARCADE_GAMES).filter(g => ['mow', 'golf18', 'putt18', 'trail', 'euchre', 'crib', 'crazy', 'sevens', 'rummy', 'skipbo', 'sgroups', 'hive', 'sudoku', 'pips', 'topdogs', 'leash', 'mahjong', 'mjzen', 'solitaire', 'boneball', 'links', 'midi', 'guess', 'waffle', 'scapes', 'feud'].indexOf(g) < 0); // long or retired games sit out
+const DEN_DAILY = { sgroups: true, hive: true, sudoku: true, pips: true, topdogs: true, leash: true, mahjong: true, boneball: true, links: true, midi: true, guess: true, waffle: true, scapes: true, feud: true, digd: true }; // daily Den puzzles get a today-only board too
+const GOTD_POOL = Object.keys(ARCADE_GAMES).filter(g => ['mow', 'golf18', 'putt18', 'trail', 'euchre', 'crib', 'crazy', 'sevens', 'rummy', 'skipbo', 'sgroups', 'hive', 'sudoku', 'pips', 'topdogs', 'leash', 'mahjong', 'mjzen', 'solitaire', 'boneball', 'links', 'midi', 'guess', 'waffle', 'scapes', 'feud', 'digd'].indexOf(g) < 0); // long or retired games sit out
 // Game of the Day: one per hub (Arcade, Sports, Den card games), each with its own board that resets at midnight.
 const SPORTS_GAMES = ['airhockey', 'archery', 'bowl', 'darts', 'dawgball', 'derby', 'duck', 'fg', 'golf', 'hoops', 'kickret', 'pks', 'pool', 'punch', 'shred', 'swim', 'tennis', 'volley', 'seven'];
 const GOTD_FROM = { squad: '2026-10-31', dig: '2026-10-31', seven: '2026-11-01', pupshot: '2026-11-01', blumji: '2026-11-01' }; // new games join the rotation the next day, so today's pick doesn't change
@@ -1273,6 +1273,36 @@ function tabValues_(tag, getSheet, cols) {
 }
 
 // ---------------- Fast JSON API ----------------
+// ---------------- Dig (Den daily) ----------------
+// One row per player per day: the 7 answers they dug up ('' for a miss). The crew's answers only come back to
+// someone who has sent their own for that day, so nobody can peek before playing.
+const DIG_HEADERS = ['date', 'playerId', 'answers', 'at'];
+function digSheet_() { return tabSheet_('Dig', DIG_HEADERS, 'A:C'); }
+function sendDig(id, dateKey, answers) {
+  id = cleanId_(id); dateKey = cleanDate_(dateKey);
+  if (!Array.isArray(answers) || answers.length !== 7) throw new Error('Send all 7 answers.');
+  // no leading = + - @, so a Sheet never reads an answer as a formula; | separates them
+  const a = answers.map(x => String(x || '').replace(/[<>|]/g, '').replace(/\s+/g, ' ').trim().replace(/^[=+\-@\s]+/, '').slice(0, 40));
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    if (!readPlayers_().some(p => p.id === id)) throw new Error('Unknown player.');
+    const rows = tabValues_('dig', digSheet_, DIG_HEADERS.length);
+    if (!rows.some(r => asDateKey_(r[0], tz_()) === dateKey && String(r[1]) === id)) {
+      const sh = digSheet_(), r = sh.getLastRow() + 1;
+      sh.getRange(r, 1, 1, 3).setNumberFormat('@');
+      sh.getRange(r, 1, 1, 4).setValues([[dateKey, id, a.join('|'), new Date()]]);
+    }
+  } finally { lock.releaseLock(); }
+  return getDig(id, dateKey);
+}
+function getDig(id, dateKey) {
+  id = cleanId_(id); dateKey = cleanDate_(dateKey);
+  const rows = tabValues_('dig', digSheet_, DIG_HEADERS.length).filter(r => asDateKey_(r[0], tz_()) === dateKey);
+  if (!rows.some(r => String(r[1]) === id)) return { locked: true };
+  const names = {}; readPlayers_().forEach(p => { names[p.id] = p.name; });
+  return { crew: rows.map(r => ({ id: String(r[1]), name: names[String(r[1])] || '?', a: String(r[2]).split('|') })) };
+}
+
 // ---------------- Feud crew survey (Thanksgiving weekend 2026) ----------------
 // For the Den's temp Feud game: one row per player, 5 short answers. Answers stay on the server until the survey
 // closes (the start of FEUD_CLOSE); after that getFeudSurvey hands them out with no names attached and each phone
@@ -1380,7 +1410,7 @@ const API_FNS = {
   deleteJoke: deleteJoke, listPlayers: listPlayers, claimPlayer: claimPlayer, react: react, getStats: getStats,
   getPlayerCard: getPlayerCard, markSeen: markSeen, sendFeedback: sendFeedback, submitArcade: submitArcade, getArcade: getArcade, sendDare: sendDare, answerDare: answerDare,
   bootData: bootData, getAllTime: getAllTime, getCrews: getCrews, createCrew: createCrew, joinCrew: joinCrew, leaveCrew: leaveCrew, renameCrew: renameCrew, removeFromCrew: removeFromCrew, newCrewCode: newCrewCode, requestJoin: requestJoin, answerJoin: answerJoin, addToCrew: addToCrew, getWeekReview: getWeekReview,
-  getFeudSurvey: getFeudSurvey, sendFeudSurvey: sendFeudSurvey, feudHost: feudHost, feudPush: feudPush, feudWatch: feudWatch,
+  getFeudSurvey: getFeudSurvey, sendFeudSurvey: sendFeudSurvey, sendDig: sendDig, getDig: getDig, feudHost: feudHost, feudPush: feudPush, feudWatch: feudWatch,
   tvHost: tvHost, tvPush: tvPush, tvWatch: tvWatch
 };
 function doPost(e) {

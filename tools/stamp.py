@@ -18,6 +18,9 @@ if shutil.which("node") and subprocess.run(["node", "tools/strands.mjs", "check"
 # Refuse to ship a daily puzzle that repeats an earlier one (Five, Groups, Mini, Strands). See tools/repeats.mjs.
 if shutil.which("node") and subprocess.run(["node", "tools/repeats.mjs"], cwd=ROOT).returncode:
     sys.exit("stamp: swap out the repeated upcoming puzzles above first (never edit today's or past ones)")
+# Refuse to ship a broken Dig bank (an answer that matches another, a short list, a part-day). See tools/dig.mjs.
+if shutil.which("node") and subprocess.run(["node", "tools/dig.mjs"], cwd=ROOT).returncode:
+    sys.exit("stamp: fix the Dig bank above first")
 h = lambda b: hashlib.sha1(b).hexdigest()[:10]
 
 index = ROOT / "index.html"

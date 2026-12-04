@@ -935,6 +935,7 @@ var ARC_BLURB = {
 };
 var ARC_ORDER = ["unfair", "pede", "cube", "sgroups", "hive", "pips", "sudoku", "euchre", "crib", "crazy", "sevens", "rummy", "skipbo", "solitaire", "topdogs", "leash", "boneball", "mahjong", "party", "pupman", "pupshot", "blumji", "squad", "dig", "mjrush", "mjzen", "trap", "dash", "zoomies", "snake", "fetch", "mad", "drive", "hop", "blocks", "cross", "harvest", "td", "dvz", "pop", "trail", "putt", "putt18", "smash", "jump", "drip", "seven", "duck", "derby", "dawgball", "kickret", "fg", "hoops", "pks", "tennis", "volley", "punch", "airhockey", "golf", "golf18", "archery", "darts", "bowl", "pool", "swim", "shred"];
 var FRESH = {
+  digd: ["new", "2026-12-03"],
   hook: ["upd", "2026-11-26"],
   sevens: ["upd", "2026-11-30"],
   boom: ["new", "2026-11-26"],
@@ -1059,7 +1060,7 @@ var DEN_SECTIONS = [{
   icon: "✏️",
   name: "Words",
   sub: "Crosswords, chains and word hunts.",
-  keys: (FEUD_ON ? ["feud"] : []).concat(["scapes", "links", "guess", "hive", "waffle", "midi", "sgroups"])
+  keys: (FEUD_ON ? ["feud"] : []).concat(["scapes", "links", "guess", "digd", "hive", "waffle", "midi", "sgroups"])
 }, {
   icon: "🧩",
   name: "Logic",
@@ -1090,21 +1091,25 @@ function denStatus(k) {
     var _r3 = denRec(k);
     return _r3 && _r3.done ? ["Done", true, _r3.score ? "Filled \xB7 ".concat(_r3.score, " pts") : "Done for today"] : _r3 && _r3.found && _r3.found.length ? ["Continue", false, "".concat(_r3.found.length, " of ").concat(_r3.n, " words")] : ["Play", false, null];
   }
-  if (k === "guess") {
+  if (k === "digd") {
     var _r4 = denRec(k);
-    return _r4 && _r4.done ? ["Done", true, _r4.score ? "".concat(_r4.won ? "Got it" : "Missed", " \xB7 ").concat(_r4.score, " pts") : "Done for today"] : _r4 && _r4.guesses && _r4.guesses.length ? ["Continue", false, "".concat(_r4.guesses.length, " of 15 guesses")] : ["Play", false, null];
+    return _r4 && _r4.done ? ["Done", true, _r4.score != null ? "Dug ".concat(_r4.score, " ft") : "Done for today"] : _r4 && _r4.ans && _r4.ans.length ? ["Continue", false, "".concat(_r4.ans.length, " of 7 prompts")] : ["Play", false, null];
+  }
+  if (k === "guess") {
+    var _r5 = denRec(k);
+    return _r5 && _r5.done ? ["Done", true, _r5.score ? "".concat(_r5.won ? "Got it" : "Missed", " \xB7 ").concat(_r5.score, " pts") : "Done for today"] : _r5 && _r5.guesses && _r5.guesses.length ? ["Continue", false, "".concat(_r5.guesses.length, " of 15 guesses")] : ["Play", false, null];
   }
   if (k === "links") {
-    var _r5 = denRec(k);
-    return _r5 && _r5.done ? ["Done", true, _r5.score ? "Linked \xB7 ".concat(_r5.score, " pts") : "Done for today"] : _r5 && _r5.rev ? ["Continue", false, "In progress"] : ["Play", false, null];
+    var _r6 = denRec(k);
+    return _r6 && _r6.done ? ["Done", true, _r6.score ? "Linked \xB7 ".concat(_r6.score, " pts") : "Done for today"] : _r6 && _r6.rev ? ["Continue", false, "In progress"] : ["Play", false, null];
   }
   if (k === "hive") {
-    var _r6 = denRec(k);
-    return _r6 && _r6.found && _r6.found.length ? ["Continue", false, "".concat(_r6.score, " pts \xB7 ").concat(_r6.found.length, " words")] : ["Play", false, null];
+    var _r7 = denRec(k);
+    return _r7 && _r7.found && _r7.found.length ? ["Continue", false, "".concat(_r7.score, " pts \xB7 ").concat(_r7.found.length, " words")] : ["Play", false, null];
   }
   if (k !== "pips" && k !== "sudoku") {
-    var _r7 = denRec(k);
-    return _r7 && _r7.done ? ["Done", true, _r7.score ? "Solved \xB7 ".concat(_r7.score, " pts") : "Done for today"] : _r7 && _r7.el ? ["Continue", false, "In progress"] : ["Play", false, null];
+    var _r8 = denRec(k);
+    return _r8 && _r8.done ? ["Done", true, _r8.score ? "Solved \xB7 ".concat(_r8.score, " pts") : "Done for today"] : _r8 && _r8.el ? ["Continue", false, "In progress"] : ["Play", false, null];
   }
   var n = [0, 1, 2].filter(function (d) {
     var r = denRec(k, d);
@@ -1147,6 +1152,7 @@ var DEN_ICONS = {
       return (x + 5.6 * Math.cos(a * Math.PI / 3)).toFixed(1) + "," + (y + 5.6 * Math.sin(a * Math.PI / 3)).toFixed(1);
     }).join(" "), "\" fill=\"").concat(f, "\" ").concat(f === "var(--ink)" ? 'opacity=".55"' : "", "/>");
   }).join(""),
+  digd: '<rect x="3" y="3" width="30" height="30" rx="4" fill="#8a5a2e"/><rect x="3" y="3" width="30" height="8" rx="4" fill="#7cb342"/><rect x="3" y="23" width="30" height="10" rx="4" fill="#55351c"/><g transform="rotate(-25 18 22)"><rect x="11" y="20.5" width="14" height="3" fill="#f3ead8"/><circle cx="11" cy="20.5" r="2.4" fill="#f3ead8"/><circle cx="11" cy="23.5" r="2.4" fill="#f3ead8"/><circle cx="25" cy="20.5" r="2.4" fill="#f3ead8"/><circle cx="25" cy="23.5" r="2.4" fill="#f3ead8"/></g>',
   guess: '<circle cx="18" cy="18" r="15" fill="#5b8def"/><circle cx="18" cy="18" r="10.5" fill="#e9b949"/><circle cx="18" cy="18" r="6" fill="#e5603f"/><circle cx="18" cy="18" r="2" fill="var(--bg)"/>',
   sgroups: [[3, 3, "var(--g0)"], [19, 3, "var(--g1)"], [3, 19, "var(--g2)"], [19, 19, "var(--g3)"]].map(function (_ref9) {
     var _ref0 = _slicedToArray(_ref9, 3),
@@ -1401,7 +1407,7 @@ function den4Note(game) {
 }
 var DEN_PAIRS = {
   five: ["waffle", "guess"],
-  groups: ["sgroups", "links"],
+  groups: ["sgroups", "links", "digd"],
   mini: ["midi"],
   strands: ["scapes", "hive"]
 };
@@ -1410,6 +1416,7 @@ var DEN_PITCH = {
   guess: "Liked Five? Try Guess",
   sgroups: "Liked Groups? Try Sports Groups",
   links: "Liked Groups? Try Links",
+  digd: "Liked Groups? Try Dig",
   midi: "Liked the Mini? Try The Midi",
   scapes: "Liked Strands? Try Scapes",
   hive: "Liked Strands? Try Hive"
@@ -1419,6 +1426,7 @@ var DEN_WHY = {
   guess: "Hot or cold, find the pick",
   sgroups: "Groups, sports edition",
   links: "Link a chain of compound words",
+  digd: "Name the rare answers",
   midi: "A bigger 7×7 crossword",
   scapes: "Swipe letters to fill a crossword",
   hive: "Make words from 7 letters"
@@ -3553,6 +3561,16 @@ defGameMeta([{
   "icon": "🔍",
   "blurb": "Daily: hot or cold? Find the pick.",
   "how": "Every day there's a hidden pick from a category: TV Shows, Movies, Animals or Pro Teams (it rotates). Start typing and tap a match to guess. Each guess gets a number: how similar it is to the answer, ranked against everything in the list. #1 is the answer, #2 is the most similar thing, and something like #80 is way off. Lower is warmer. Similar means things like genre, decade and network for shows and movies, class and habitat for animals, and league and city for teams. Your latest guess shows on top, and all your guesses are listed closest first. 15 guesses, one game a day. Score: 1000 for getting it in one, 50 less for each extra guess. Miss it and you get up to 200 for how close you got.",
+  "cat": "den",
+  "max": 1000,
+  "puzzle": true
+}, {
+  "file": "g_digd.js",
+  "key": "digd",
+  "name": "Dig",
+  "icon": "🦴",
+  "blurb": "Daily: rare answers dig deeper.",
+  "how": "Seven prompts a day, like \"Name a pizza topping\". Tap Dig, then you have 25 seconds to type one answer and hit Dig again. Not on the list? Keep trying until the clock runs out. The rarer your answer, the deeper you dig: Topsoil 20 ft, Bone 60, Buried Bone 100, Fossil 140. Get all seven and you dig 20 more, so 1000 ft is the bottom. Everyone gets the same prompts. When you're done you'll see what the rest of the crew said, and an answer nobody else gave gets an Only Dawg badge.",
   "cat": "den",
   "max": 1000,
   "puzzle": true
