@@ -125,6 +125,7 @@ var MEDALS = {
   pks: [500, 1000, 1600],
   golf: [45, 36, 30],
   golf18: [90, 76, 68],
+  retro: [1500, 2500, 3500],
   darts: [500, 900, 1300],
   bowl: [100, 150, 200],
   punch: [500, 3000, 6000],
@@ -933,8 +934,9 @@ var ARC_BLURB = {
   snake: "Swipe to steer. Eat bones, grow longer.",
   fetch: "Bounce the ball. Smash the treats."
 };
-var ARC_ORDER = ["unfair", "pede", "cube", "sgroups", "hive", "pips", "sudoku", "euchre", "crib", "crazy", "sevens", "rummy", "skipbo", "solitaire", "topdogs", "leash", "boneball", "mahjong", "party", "pupman", "pupshot", "blumji", "squad", "dig", "mjrush", "mjzen", "trap", "dash", "zoomies", "snake", "fetch", "mad", "drive", "hop", "blocks", "cross", "harvest", "td", "dvz", "pop", "trail", "putt", "putt18", "smash", "jump", "drip", "seven", "duck", "derby", "dawgball", "kickret", "fg", "hoops", "pks", "tennis", "volley", "punch", "airhockey", "golf", "golf18", "archery", "darts", "bowl", "pool", "swim", "shred"];
+var ARC_ORDER = ["unfair", "pede", "cube", "sgroups", "hive", "pips", "sudoku", "euchre", "crib", "crazy", "sevens", "rummy", "skipbo", "solitaire", "topdogs", "leash", "boneball", "mahjong", "party", "pupman", "pupshot", "blumji", "squad", "dig", "mjrush", "mjzen", "trap", "dash", "zoomies", "snake", "fetch", "mad", "drive", "hop", "blocks", "cross", "harvest", "td", "dvz", "pop", "trail", "putt", "putt18", "smash", "jump", "drip", "retro", "seven", "duck", "derby", "dawgball", "kickret", "fg", "hoops", "pks", "tennis", "volley", "punch", "airhockey", "golf", "golf18", "archery", "darts", "bowl", "pool", "swim", "shred"];
 var FRESH = {
+  retro: ["new", "2026-12-06"],
   digd: ["new", "2026-12-03"],
   hook: ["upd", "2026-11-26"],
   sevens: ["upd", "2026-11-30"],
@@ -1009,7 +1011,7 @@ var ARC_GROUPS = {
     icon: "🏈",
     name: "Ball Games",
     sub: "Football, baseball, hoops, soccer.",
-    keys: ["seven", "fg", "kickret", "dawgball", "derby", "hoops", "pks", "volley"]
+    keys: ["retro", "seven", "fg", "kickret", "dawgball", "derby", "hoops", "pks", "volley"]
   }, {
     icon: "🎯",
     name: "Aim & Accuracy",
@@ -3813,6 +3815,15 @@ defGameMeta([{
   "cat": "den",
   "max": 1000,
   "puzzle": true
+}, {
+  "file": "g_retro.js",
+  "key": "retro",
+  "name": "Retro Dawgs",
+  "icon": "🏟️",
+  "blurb": "Retro Bowl-style season. Win the Big Dawg Bowl.",
+  "how": "A Retro Bowl-style season. You play offense; the cats' drives are simmed. The ball snaps itself. DRAG BACK anywhere and let go to lob a pass to the circle (lead your guy). TAP the RB (H) to hand off, SWIPE UP to scramble. With the ball, drag to steer, flick sideways to juke, flick up to dive. 4th down: go, punt or kick (swipe up through the posts). 12 games, top 4 make the playoffs, win the Big Dawg Bowl. Wins earn Bones 🦴 to train players and sign free agents. Score: points + 150 a win + 300 a playoff win + 1000 for the title.",
+  "cat": "sports",
+  "max": 9999
 }, {
   "file": "g_seven.js",
   "key": "seven",
