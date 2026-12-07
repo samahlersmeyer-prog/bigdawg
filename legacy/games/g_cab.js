@@ -27,7 +27,7 @@
     return (x >>> 0) / 4294967296;
   };
   var SEAT = ["#22c55e", "#3b82f6", "#ec4899", "#f97316", "#a855f7"];
-  var FAM = [["Emily", "👩"], ["Max", "👦"], ["Theo", "👦"], ["Junie", "👧"], ["Louie", "👦"], ["Josie", "👱‍♀️"], ["Grandpa Tom", "👴"], ["Liz", "👩"], ["Becky", "👩"], ["Ben", "🧔"], ["Caleb", "🧑"], ["Daniel", "🧑"]];
+  var FAM = [["Emily", "👩"], ["Max", "👦"], ["Theo", "👦"], ["Junie", "👧"], ["Louie", "👦"], ["Josie", "👱‍♀️"], ["Tomo", "👴"], ["Ben", "🧔"]];
   var CARC = ["#3b82f6", "#ef4444", "#a855f7", "#14b8a6", "#e5e7eb", "#22c55e", "#64748b", "#ec4899", "#1f2937"];
   var UPS = [{
     k: "seats",

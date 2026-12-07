@@ -13,7 +13,7 @@
   const hh = i => { let x = Math.imul(i ^ 0x9e3779b9, 2654435761); x ^= x >>> 15; x = Math.imul(x, 2246822519); x ^= x >>> 13; return (x >>> 0) / 4294967296; };
   const SEAT = ["#22c55e", "#3b82f6", "#ec4899", "#f97316", "#a855f7"];
   // riders are Sam's family (Sam is driving)
-  const FAM = [["Emily", "👩"], ["Max", "👦"], ["Theo", "👦"], ["Junie", "👧"], ["Louie", "👦"], ["Josie", "👱‍♀️"], ["Grandpa Tom", "👴"], ["Liz", "👩"], ["Becky", "👩"], ["Ben", "🧔"], ["Caleb", "🧑"], ["Daniel", "🧑"]];
+  const FAM = [["Emily", "👩"], ["Max", "👦"], ["Theo", "👦"], ["Junie", "👧"], ["Louie", "👦"], ["Josie", "👱‍♀️"], ["Tomo", "👴"], ["Ben", "🧔"]];
   const CARC = ["#3b82f6", "#ef4444", "#a855f7", "#14b8a6", "#e5e7eb", "#22c55e", "#64748b", "#ec4899", "#1f2937"];
   const UPS = [
     { k: "seats", name: "SEATS", sub: "carry more riders at once", cost: [60, 140, 260] },
