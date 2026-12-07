@@ -676,7 +676,7 @@ $("served-ok").addEventListener("click", () => finishServe("ok"));
 $("served-play").addEventListener("click", () => finishServe("play"));
 $("served-later").addEventListener("click", () => finishServe("later"));
 $("served-trash").addEventListener("click", () => finishServe("trash"));
-["👏", "🫃", "🤡", "🖕", ":dawgpain:", ":dawgclown:"].forEach(c => {
+["👏", "🫃", "🤡", "🧂", ":dawgpain:", ":dawgclown:"].forEach(c => {
   const b = el("button"); b.dataset.clap = c; b.setAttribute("aria-label", "Clap back " + c); b.appendChild(emo(c, 36));
   b.addEventListener("click", () => finishServe("clap", c)); $("clap-row").appendChild(b);
 });

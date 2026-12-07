@@ -1508,7 +1508,7 @@ $("served-later").addEventListener("click", function () {
 $("served-trash").addEventListener("click", function () {
   return finishServe("trash");
 });
-["👏", "🫃", "🤡", "🖕", ":dawgpain:", ":dawgclown:"].forEach(function (c) {
+["👏", "🫃", "🤡", "🧂", ":dawgpain:", ":dawgclown:"].forEach(function (c) {
   var b = el("button");
   b.dataset.clap = c;
   b.setAttribute("aria-label", "Clap back " + c);

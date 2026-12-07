@@ -12,7 +12,7 @@ const DARE_KINDS = ['dare', 'dareres', 'join', 'joinok', 'added', 'newbie'];
 const ADMIN_ID = 'siy7j5dcz3rtc4iw'; // Sam: gets a heads-up whenever someone new signs up // Zoomies dares ride along in the Shade tab but never count as shade
 const DAWGS = [':dawgW:', ':dawgL:', ':dawgcope:', ':dawgsweat:', ':dawgpog:', ':dawgpain:', ':dawgclown:', ':dawgsus:', ':dawgskull:']; // Big Dawg emote pack
 const EMOJIS = ['😂', '🔥', '💀', '👏', '🤡'].concat(DAWGS);
-const CLAPS = ['👏', '🫃', '🤡', '🖕'].concat(DAWGS); // clap-back answers to shade
+const CLAPS = ['👏', '🫃', '🤡', '🧂'].concat(DAWGS); // clap-back answers to shade
 
 const PAGE_FILE_NAME = 'Big Dawg Daily page (index.html)'; // the game page, kept in your Drive
 

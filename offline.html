@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Big Dawg Daily offline edition, built 2026-12-06 by tools/offline/build.mjs. Don't edit by hand. -->
+<!-- Big Dawg Daily offline edition, built 2026-12-07 by tools/offline/build.mjs. Don't edit by hand. -->
 <script>
 /* Big Dawg Daily OFFLINE: the scoreboard server runs inside this page and saves to this computer only. */
 (function () {
@@ -94,7 +94,7 @@ const DARE_KINDS = ['dare', 'dareres', 'join', 'joinok', 'added', 'newbie'];
 const ADMIN_ID = 'siy7j5dcz3rtc4iw'; // Sam: gets a heads-up whenever someone new signs up // Zoomies dares ride along in the Shade tab but never count as shade
 const DAWGS = [':dawgW:', ':dawgL:', ':dawgcope:', ':dawgsweat:', ':dawgpog:', ':dawgpain:', ':dawgclown:', ':dawgsus:', ':dawgskull:']; // Big Dawg emote pack
 const EMOJIS = ['😂', '🔥', '💀', '👏', '🤡'].concat(DAWGS);
-const CLAPS = ['👏', '🫃', '🤡', '🖕'].concat(DAWGS); // clap-back answers to shade
+const CLAPS = ['👏', '🫃', '🤡', '🧂'].concat(DAWGS); // clap-back answers to shade
 
 const PAGE_FILE_NAME = 'Big Dawg Daily page (index.html)'; // the game page, kept in your Drive
 
@@ -5458,7 +5458,7 @@ $("served-ok").addEventListener("click", () => finishServe("ok"));
 $("served-play").addEventListener("click", () => finishServe("play"));
 $("served-later").addEventListener("click", () => finishServe("later"));
 $("served-trash").addEventListener("click", () => finishServe("trash"));
-["👏", "🫃", "🤡", "🖕", ":dawgpain:", ":dawgclown:"].forEach(c => {
+["👏", "🫃", "🤡", "🧂", ":dawgpain:", ":dawgclown:"].forEach(c => {
   const b = el("button"); b.dataset.clap = c; b.setAttribute("aria-label", "Clap back " + c); b.appendChild(emo(c, 36));
   b.addEventListener("click", () => finishServe("clap", c)); $("clap-row").appendChild(b);
 });
