@@ -941,7 +941,7 @@ var FRESH = {
   hook: ["upd", "2026-11-26"],
   sevens: ["upd", "2026-11-30"],
   boom: ["new", "2026-11-26"],
-  cab: ["new", "2026-11-26"],
+  cab: ["upd", "2026-12-06"],
   dash: ["upd", "2026-11-26"],
   blumji: ["upd", "2026-11-26"],
   pupshot: ["upd", "2026-11-26"],
@@ -3297,8 +3297,8 @@ defGameMeta([{
   "key": "cab",
   "name": "Cab Dawg",
   "icon": "🚕",
-  "blurb": "Pick up riders, beat their clock, upgrade the cab.",
-  "how": "You drive a cab around the city for 5 days. Hold the left or right side of the screen to steer. The gas is automatic, and holding both sides brakes and backs up (on a keyboard: up arrow or W for gas, left and right to steer, down to brake). Pull up next to a waving rider and the cab stops to let them in. The matching arrow points to their pin: get there before their timer runs out or they walk. Faster rides tip better, and bumps cost you the tip. Hitting traffic costs 2 seconds. Gold riders are VIPs: double fare, tighter clock. Parks are a slow shortcut. When the day's clock runs out, spend what you made on more seats, a faster engine, grippier tires, a longer shift or a better meter. Your score is every dollar you earn Monday to Friday.",
+  "blurb": "Pick up riders, beat the clock, upgrade the cab.",
+  "how": "Drive the cab down the highway. Hold the screen to hit the gas and let go to slow down. Slide your finger left and right to change lanes (keyboard: up = gas, down = brake, left and right). Riders wait at stops on the right curb: come to a stop in the green box and they hop in. Then stop in the box with their color to drop them off and get paid. Blow past their stop and they bail. Slower cars share your lanes, oncoming cars use the left two, and a crash costs 3 seconds. Reach the finish before the clock runs out for a time bonus, then buy seats, engine, brakes, more time or a better meter. Score = every dollar you earn.",
   "max": 99999
 }, {
   "file": "g_unfair.js",
