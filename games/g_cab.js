@@ -63,7 +63,7 @@
     if (k.l || k.r) s.tx = clamp(s.tx + ((k.r ? 1 : 0) - (k.l ? 1 : 0)) * 9 * dt, -XMAX, XMAX);
     c.x += (s.tx - c.x) * Math.min(1, dt * 9);
     const top = 23 + 3 * lv(s, "engine");
-    if (k.u || s.hold) c.v = Math.min(top, c.v + (8 + 1.5 * lv(s, "engine")) * (1 - 0.45 * c.v / top) * dt);
+    if (k.u || s.hold) c.v = Math.min(top, c.v + (17 + 2 * lv(s, "engine")) * (1 - 0.3 * c.v / top) * dt);
     else c.v = Math.max(0, c.v - (k.d ? 22 : 9 + 2.5 * lv(s, "brakes")) * dt);
     c.z += c.v * dt;
     // stop boxes: sit still in one and riders hop out / in, one at a time
