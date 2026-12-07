@@ -1,6 +1,6 @@
 // ---------- Cab Dawg (City Cab Rush-style) ----------
 // Chase cam behind the cab on a low-poly highway, like Poki's City Cab Rush. Hold to gas (let go and the cab slows),
-// slide to change lanes. Riders wait at stops on the right curb: stop in the green box to load them, then stop in the
+// slide to change lanes. Your family waits at stops on the right curb: stop in the green box to load them, then stop in the
 // box with their color to drop them off (pass it and they bail). Slower traffic shares your two lanes, oncoming cars
 // use the left two. Reach the finish before the clock runs out for a time bonus, then shop (seats, engine, brakes,
 // clock, meter). The run ends when a clock hits zero. Score = total dollars earned.
@@ -12,7 +12,8 @@
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
   const hh = i => { let x = Math.imul(i ^ 0x9e3779b9, 2654435761); x ^= x >>> 15; x = Math.imul(x, 2246822519); x ^= x >>> 13; return (x >>> 0) / 4294967296; };
   const SEAT = ["#22c55e", "#3b82f6", "#ec4899", "#f97316", "#a855f7"];
-  const FOLK = ["🙋", "🙋‍♀️", "🙋‍♂️", "💁", "🧑‍💼", "👵", "🧑‍🎤", "👷"];
+  // riders are Sam's family (Sam is driving)
+  const FAM = [["Emily", "👩"], ["Max", "👦"], ["Theo", "👦"], ["Junie", "👧"], ["Louie", "👦"], ["Josie", "👱‍♀️"], ["Grandpa Tom", "👴"], ["Liz", "👩"], ["Becky", "👩"], ["Ben", "🧔"], ["Caleb", "🧑"], ["Daniel", "🧑"]];
   const CARC = ["#3b82f6", "#ef4444", "#a855f7", "#14b8a6", "#e5e7eb", "#22c55e", "#64748b", "#ec4899", "#1f2937"];
   const UPS = [
     { k: "seats", name: "SEATS", sub: "carry more riders at once", cost: [60, 140, 260] },
@@ -32,20 +33,21 @@
     s.stops = []; s.riders = []; s.cars = []; s.svc = 0; s.lvCash = 0; s.lvFares = 0; s.miss = 0; s.hint = 0;
     let z = 110; for (let i = 0; i < n; i++) { s.stops.push({ z, i, wait: [] }); z += rnd(110, 175); }
     s.fin = s.stops[n - 1].z + 130;
+    const deck = FAM.slice().sort(() => Math.random() - 0.5); let fi = 0;
     for (let i = 0; i < n - 1; i++) {
       const r = Math.random(), k = r < 0.22 ? 0 : r < 0.72 || s.lvl < 2 ? 1 : 2;
       for (let j = 0; j < k; j++) {
         const dest = i + 1 + Math.floor(Math.random() * Math.min(3, n - 1 - i)), vip = s.lvl > 1 && Math.random() < 0.12;
-        s.stops[i].wait.push({ dest, vip, em: pick(FOLK), fare: Math.round((6 + (s.stops[dest].z - s.stops[i].z) / 35) * (vip ? 2 : 1)) });
+        const f = deck[fi++ % deck.length]; s.stops[i].wait.push({ dest, vip, nm: f[0], em: f[1], fare: Math.round((6 + (s.stops[dest].z - s.stops[i].z) / 35) * (vip ? 2 : 1)) });
       }
     }
-    s.clock = s.len = Math.round(s.fin / 19 + n * 4 + 8 + 6 * lv(s, "clock") - s.lvl);
+    s.clock = s.len = Math.round(s.fin / 27 + n * 4 + 8 + 6 * lv(s, "clock") - s.lvl);
     for (let z = 50; z < ZF; z += rnd(25, 60)) spawn(s, z, Math.random() < 0.5);
   }
   function spawn(s, z, onc) {
     const x = pick(onc ? ONC : MINE);
     if (s.cars.some(t => t.x === x && Math.abs(t.z - z) < 22)) return;
-    s.cars.push({ x, z, onc, v: onc ? rnd(12, 18) : rnd(8, 14), top: 0, col: pick(CARC) });
+    s.cars.push({ x, z, onc, v: onc ? rnd(17, 25) : rnd(13, 21), top: 0, col: pick(CARC) });
     const t = s.cars[s.cars.length - 1]; t.top = t.v;
   }
   function crash(G, s, t) {
@@ -62,9 +64,9 @@
     // input: hold (or up) = gas, let go = slow down, down = hard brake; slide (or left/right) moves across the road
     if (k.l || k.r) s.tx = clamp(s.tx + ((k.r ? 1 : 0) - (k.l ? 1 : 0)) * 9 * dt, -XMAX, XMAX);
     c.x += (s.tx - c.x) * Math.min(1, dt * 9);
-    const top = 23 + 3 * lv(s, "engine");
-    if (k.u || s.hold) c.v = Math.min(top, c.v + (17 + 2 * lv(s, "engine")) * (1 - 0.3 * c.v / top) * dt);
-    else c.v = Math.max(0, c.v - (k.d ? 22 : 9 + 2.5 * lv(s, "brakes")) * dt);
+    const top = 34 + 4 * lv(s, "engine");
+    if (k.u || s.hold) c.v = Math.min(top, c.v + (24 + 3 * lv(s, "engine")) * (1 - 0.3 * c.v / top) * dt);
+    else c.v = Math.max(0, c.v - (k.d ? 28 : 12 + 3 * lv(s, "brakes")) * dt);
     c.z += c.v * dt;
     // stop boxes: sit still in one and riders hop out / in, one at a time
     const st = s.stops.find(p => Math.abs(c.z - p.z) < ZH && c.x > LW + 0.2);
@@ -76,16 +78,16 @@
         if (r) {
           s.riders.splice(s.riders.indexOf(r), 1);
           const pay = Math.round(r.fare * (1 + 0.15 * lv(s, "meter")));
-          s.cash += pay; s.total += pay; s.lvCash += pay; s.lvFares++; pop(s, "+$" + pay + " " + r.em, "#4ade80"); G.sfx("win");
+          s.cash += pay; s.total += pay; s.lvCash += pay; s.lvFares++; pop(s, r.nm.toUpperCase() + " +$" + pay, "#4ade80"); G.sfx("win");
         } else {
           const w = st.wait.shift(); w.col = SEAT.find(cl => !s.riders.some(o => o.col === cl)); s.riders.push(w);
-          pop(s, (w.vip ? "VIP! " : "") + w.em + " HOP IN", w.vip ? "#fde047" : "#fff"); G.sfx("pop");
+          pop(s, (w.vip ? "VIP! " : "") + w.nm.toUpperCase() + " HOPPED IN", w.vip ? "#fde047" : "#fff"); G.sfx("pop");
         }
       }
     } else s.svc = 0;
     for (let i = s.riders.length - 1; i >= 0; i--) {
       const r = s.riders[i]; if (c.z < s.stops[r.dest].z + ZH) continue;
-      s.riders.splice(i, 1); s.miss++; pop(s, "MISSED THEIR STOP! " + r.em + " BAILED", "#f87171"); G.buzz();
+      s.riders.splice(i, 1); s.miss++; pop(s, "MISSED " + r.nm.toUpperCase() + "'S STOP!", "#f87171"); G.buzz();
     }
     if (c.z >= s.fin) {
       const b = Math.ceil(s.clock) * 2; s.bonus = b; s.cash += b; s.total += b; s.lvCash += b; s.mode = "shop"; G.sfx("pass"); return;
@@ -104,8 +106,8 @@
     });
     s.cars = s.cars.filter(t => !t.dead && t.z > c.z - (t.onc ? 12 : 60) && t.z < c.z + ZF + 80);
     const mine = s.cars.filter(t => !t.onc).length, onc = s.cars.length - mine;
-    if (mine < Math.min(10, 2 + s.lvl * 0.7) && Math.random() < dt * 2) spawn(s, c.z + ZF - rnd(0, 30), false);
-    if (onc < Math.min(9, 2 + s.lvl * 0.6) && Math.random() < dt * 2) spawn(s, c.z + ZF + rnd(0, 40), true);
+    if (mine < Math.min(10, 2 + s.lvl * 0.7) && Math.random() < dt * 3) spawn(s, c.z + ZF - rnd(0, 30), false);
+    if (onc < Math.min(9, 2 + s.lvl * 0.6) && Math.random() < dt * 3) spawn(s, c.z + ZF + rnd(0, 40), true);
   }
   function buy(G, s, i) {
     const u = UPS[i], n = lv(s, u.k), cost = u.cost[n];
@@ -149,7 +151,7 @@
   defGame({
     key: "cab", name: "Cab Dawg", icon: "🚕", max: 99999,
     blurb: "Pick up riders, beat the clock, upgrade the cab.",
-    how: "Drive the cab down the highway. Hold the screen to hit the gas and let go to slow down. Slide your finger left and right to change lanes (keyboard: up = gas, down = brake, left and right). Riders wait at stops on the right curb: come to a stop in the green box and they hop in. Then stop in the box with their color to drop them off and get paid. Blow past their stop and they bail. Slower cars share your lanes, oncoming cars use the left two, and a crash costs 3 seconds. Reach the finish before the clock runs out for a time bonus, then buy seats, engine, brakes, more time or a better meter. Score = every dollar you earn.",
+    how: "Drive the cab down the highway. Hold the screen to hit the gas and let go to slow down. Slide your finger left and right to change lanes (keyboard: up = gas, down = brake, left and right). Your family waits at stops on the right curb: come to a stop in the green box and they hop in. Then stop in the box with their color to drop them off and get paid. Blow past their stop and they bail. Slower cars share your lanes, oncoming cars use the left two, and a crash costs 3 seconds. Reach the finish before the clock runs out for a time bonus, then buy seats, engine, brakes, more time or a better meter. Score = every dollar you earn.",
     reset(G) {
       G_ = G;
       G.s = { lvl: 0, cash: 0, total: 0, up: {}, keys: {}, hold: 0, pops: [], shake: 0, hitT: 0, btns: [] };
@@ -215,7 +217,7 @@
           box(c, s, 10.8, p.z - 2.6, 1.6, 5.2, 0.1, 2.6, "#bae6fd"); box(c, s, 10, p.z - 2.7, 2.6, 5.4, 2.6, 0.22, "#2563eb");
           box(c, s, EDGE + 0.4, p.z, 0.15, 0.15, 0, 2.4, "#6b7280"); const sg = box(c, s, EDGE + 0.4, p.z - 0.05, 0.9, 0.06, 2.1, 0.8, drop ? drop.col : "#16a34a");
           if (sg && sg[2] > 14) G.text(c, "" + (p.i + 1), sg[0] + sg[2] / 2, sg[1] + sg[3] / 2, Math.min(12, sg[3] * 0.55), "#fff");
-          p.wait.forEach((w, j) => { const q = P(s, 8.3 + j * 0.9, 0, p.z + j * 1.3), sz = 1.7 * q[2]; if (w.vip) { c.fillStyle = "#fde047"; c.beginPath(); c.arc(q[0], q[1] - sz * 0.5, sz * 0.55, 0, 7); c.fill(); } c.fillStyle = "#000"; G.emoji(c, w.em, q[0], q[1] - sz * 0.5 - Math.abs(Math.sin(G.t * 4 + j)) * sz * 0.12, sz); });
+          p.wait.forEach((w, j) => { const q = P(s, 8.3 + j * 0.9, 0, p.z + j * 1.3), sz = 2.2 * q[2]; if (w.vip) { c.fillStyle = "#fde047"; c.beginPath(); c.arc(q[0], q[1] - sz * 0.5, sz * 0.55, 0, 7); c.fill(); } c.fillStyle = "#000"; G.emoji(c, w.em, q[0], q[1] - sz * 0.5 - Math.abs(Math.sin(G.t * 4 + j)) * sz * 0.12, sz); if (sz > 10) { const fs = clamp(sz * 0.5, 10, 14), ty = q[1] - sz * 1.15 - j * (fs + 3); G.text(c, w.nm.toUpperCase(), q[0] + 1, ty + 1, fs, "#000"); G.text(c, w.nm.toUpperCase(), q[0], ty, fs, w.vip ? "#fde047" : "#fff"); } });
           if (drop) { const q = P(s, 8.6, 4 + Math.sin(G.t * 4) * 0.3, p.z), r = Math.max(9, 0.6 * q[2]); c.fillStyle = drop.col; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.moveTo(q[0] - r * 0.7, q[1] + r * 0.6); c.lineTo(q[0], q[1] + r * 1.7); c.lineTo(q[0] + r * 0.7, q[1] + r * 0.6); c.fill(); c.fillStyle = "#000"; G.emoji(c, drop.em, q[0], q[1], r * 1.2); }
         } });
       });
@@ -232,12 +234,12 @@
       s.stops.forEach(p => { const d = s.riders.find(r => r.dest === p.i); if (!d && !p.wait.length) return; c.fillStyle = d ? d.col : "#22c55e"; c.beginPath(); c.arc(mz(p.z), by, 4, 0, 7); c.fill(); });
       G.emoji(c, "🏁", bx + bw, by - 2, 14); c.fillStyle = "#facc15"; c.beginPath(); c.arc(mz(cab.z), by, 6, 0, 7); c.fill(); c.strokeStyle = "#111"; c.lineWidth = 2; c.stroke();
       for (let i = 0; i < seats(s); i++) {
-        const r = s.riders[i], x = 8, y = 60 + i * 28, w = 96;
+        const r = s.riders[i], x = 8, y = 60 + i * 28, w = 112;
         c.fillStyle = r ? "rgba(10,10,20,0.7)" : "rgba(10,10,20,0.35)"; c.fillRect(x, y, w, 24);
         if (!r) { G.text(c, "EMPTY", x + w / 2, y + 12, 8, "rgba(255,255,255,0.6)"); continue; }
         c.fillStyle = r.col; c.fillRect(x, y, 5, 24); c.fillStyle = "#000"; G.emoji(c, r.em, x + 18, y + 12, 15);
-        G.text(c, "STOP " + (r.dest + 1), x + 32, y + 8, 7, "#fff", "left");
-        G.text(c, Math.max(0, Math.round(s.stops[r.dest].z - cab.z)) + "m  $" + r.fare, x + 32, y + 18, 7, r.col, "left");
+        G.text(c, r.nm.toUpperCase(), x + 32, y + 8, 7, "#fff", "left");
+        G.text(c, "STOP " + (r.dest + 1) + " " + Math.max(0, Math.round(s.stops[r.dest].z - cab.z)) + "m", x + 32, y + 18, 7, r.col, "left");
       }
       s.pops.forEach((o, i) => { c.globalAlpha = Math.min(1, o.t * 2); const y = H * 0.27 - (s.pops.length - 1 - i) * 22 - (1.6 - o.t) * 10; G.text(c, o.txt, W / 2 + 1, y + 1, 11, "#000"); G.text(c, o.txt, W / 2, y, 11, o.col); }); c.globalAlpha = 1;
       if (s.mode === "drive" && s.work && cab.v >= 2.5) { const m = s.kb ? "LET OFF THE GAS" : "LET GO TO STOP"; G.text(c, m, W / 2 + 1, H * 0.9 + 1, 12, "#000"); G.text(c, m, W / 2, H * 0.9, 12, "#fde047"); }

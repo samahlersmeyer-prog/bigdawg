@@ -27,7 +27,7 @@
     return (x >>> 0) / 4294967296;
   };
   var SEAT = ["#22c55e", "#3b82f6", "#ec4899", "#f97316", "#a855f7"];
-  var FOLK = ["🙋", "🙋‍♀️", "🙋‍♂️", "💁", "🧑‍💼", "👵", "🧑‍🎤", "👷"];
+  var FAM = [["Emily", "👩"], ["Max", "👦"], ["Theo", "👦"], ["Junie", "👧"], ["Louie", "👦"], ["Josie", "👱‍♀️"], ["Grandpa Tom", "👴"], ["Liz", "👩"], ["Becky", "👩"], ["Ben", "🧔"], ["Caleb", "🧑"], ["Daniel", "🧑"]];
   var CARC = ["#3b82f6", "#ef4444", "#a855f7", "#14b8a6", "#e5e7eb", "#22c55e", "#64748b", "#ec4899", "#1f2937"];
   var UPS = [{
     k: "seats",
@@ -106,21 +106,27 @@
       z += rnd(110, 175);
     }
     s.fin = s.stops[n - 1].z + 130;
+    var deck = FAM.slice().sort(function () {
+      return Math.random() - 0.5;
+    });
+    var fi = 0;
     for (var _i = 0; _i < n - 1; _i++) {
       var r = Math.random(),
         k = r < 0.22 ? 0 : r < 0.72 || s.lvl < 2 ? 1 : 2;
       for (var j = 0; j < k; j++) {
         var dest = _i + 1 + Math.floor(Math.random() * Math.min(3, n - 1 - _i)),
           vip = s.lvl > 1 && Math.random() < 0.12;
+        var f = deck[fi++ % deck.length];
         s.stops[_i].wait.push({
           dest: dest,
           vip: vip,
-          em: pick(FOLK),
+          nm: f[0],
+          em: f[1],
           fare: Math.round((6 + (s.stops[dest].z - s.stops[_i].z) / 35) * (vip ? 2 : 1))
         });
       }
     }
-    s.clock = s.len = Math.round(s.fin / 19 + n * 4 + 8 + 6 * lv(s, "clock") - s.lvl);
+    s.clock = s.len = Math.round(s.fin / 27 + n * 4 + 8 + 6 * lv(s, "clock") - s.lvl);
     for (var _z = 50; _z < ZF; _z += rnd(25, 60)) spawn(s, _z, Math.random() < 0.5);
   }
   function spawn(s, z, onc) {
@@ -132,7 +138,7 @@
       x: x,
       z: z,
       onc: onc,
-      v: onc ? rnd(12, 18) : rnd(8, 14),
+      v: onc ? rnd(17, 25) : rnd(13, 21),
       top: 0,
       col: pick(CARC)
     });
@@ -173,8 +179,8 @@
     }
     if (k.l || k.r) s.tx = clamp(s.tx + ((k.r ? 1 : 0) - (k.l ? 1 : 0)) * 9 * dt, -XMAX, XMAX);
     c.x += (s.tx - c.x) * Math.min(1, dt * 9);
-    var top = 23 + 3 * lv(s, "engine");
-    if (k.u || s.hold) c.v = Math.min(top, c.v + (17 + 2 * lv(s, "engine")) * (1 - 0.3 * c.v / top) * dt);else c.v = Math.max(0, c.v - (k.d ? 22 : 9 + 2.5 * lv(s, "brakes")) * dt);
+    var top = 34 + 4 * lv(s, "engine");
+    if (k.u || s.hold) c.v = Math.min(top, c.v + (24 + 3 * lv(s, "engine")) * (1 - 0.3 * c.v / top) * dt);else c.v = Math.max(0, c.v - (k.d ? 28 : 12 + 3 * lv(s, "brakes")) * dt);
     c.z += c.v * dt;
     var st = s.stops.find(function (p) {
       return Math.abs(c.z - p.z) < ZH && c.x > LW + 0.2;
@@ -196,7 +202,7 @@
           s.total += pay;
           s.lvCash += pay;
           s.lvFares++;
-          pop(s, "+$" + pay + " " + r.em, "#4ade80");
+          pop(s, r.nm.toUpperCase() + " +$" + pay, "#4ade80");
           G.sfx("win");
         } else {
           var w = st.wait.shift();
@@ -206,7 +212,7 @@
             });
           });
           s.riders.push(w);
-          pop(s, (w.vip ? "VIP! " : "") + w.em + " HOP IN", w.vip ? "#fde047" : "#fff");
+          pop(s, (w.vip ? "VIP! " : "") + w.nm.toUpperCase() + " HOPPED IN", w.vip ? "#fde047" : "#fff");
           G.sfx("pop");
         }
       }
@@ -216,7 +222,7 @@
       if (c.z < s.stops[_r.dest].z + ZH) continue;
       s.riders.splice(i, 1);
       s.miss++;
-      pop(s, "MISSED THEIR STOP! " + _r.em + " BAILED", "#f87171");
+      pop(s, "MISSED " + _r.nm.toUpperCase() + "'S STOP!", "#f87171");
       G.buzz();
     }
     if (c.z >= s.fin) {
@@ -257,8 +263,8 @@
         return !t.onc;
       }).length,
       onc = s.cars.length - mine;
-    if (mine < Math.min(10, 2 + s.lvl * 0.7) && Math.random() < dt * 2) spawn(s, c.z + ZF - rnd(0, 30), false);
-    if (onc < Math.min(9, 2 + s.lvl * 0.6) && Math.random() < dt * 2) spawn(s, c.z + ZF + rnd(0, 40), true);
+    if (mine < Math.min(10, 2 + s.lvl * 0.7) && Math.random() < dt * 3) spawn(s, c.z + ZF - rnd(0, 30), false);
+    if (onc < Math.min(9, 2 + s.lvl * 0.6) && Math.random() < dt * 3) spawn(s, c.z + ZF + rnd(0, 40), true);
   }
   function buy(G, s, i) {
     var u = UPS[i],
@@ -357,7 +363,7 @@
     icon: "🚕",
     max: 99999,
     blurb: "Pick up riders, beat the clock, upgrade the cab.",
-    how: "Drive the cab down the highway. Hold the screen to hit the gas and let go to slow down. Slide your finger left and right to change lanes (keyboard: up = gas, down = brake, left and right). Riders wait at stops on the right curb: come to a stop in the green box and they hop in. Then stop in the box with their color to drop them off and get paid. Blow past their stop and they bail. Slower cars share your lanes, oncoming cars use the left two, and a crash costs 3 seconds. Reach the finish before the clock runs out for a time bonus, then buy seats, engine, brakes, more time or a better meter. Score = every dollar you earn.",
+    how: "Drive the cab down the highway. Hold the screen to hit the gas and let go to slow down. Slide your finger left and right to change lanes (keyboard: up = gas, down = brake, left and right). Your family waits at stops on the right curb: come to a stop in the green box and they hop in. Then stop in the box with their color to drop them off and get paid. Blow past their stop and they bail. Slower cars share your lanes, oncoming cars use the left two, and a crash costs 3 seconds. Reach the finish before the clock runs out for a time bonus, then buy seats, engine, brakes, more time or a better meter. Score = every dollar you earn.",
     reset: function reset(G) {
       G_ = G;
       G.s = {
@@ -558,7 +564,7 @@
             if (sg && sg[2] > 14) G.text(c, "" + (p.i + 1), sg[0] + sg[2] / 2, sg[1] + sg[3] / 2, Math.min(12, sg[3] * 0.55), "#fff");
             p.wait.forEach(function (w, j) {
               var q = P(s, 8.3 + j * 0.9, 0, p.z + j * 1.3),
-                sz = 1.7 * q[2];
+                sz = 2.2 * q[2];
               if (w.vip) {
                 c.fillStyle = "#fde047";
                 c.beginPath();
@@ -567,6 +573,12 @@
               }
               c.fillStyle = "#000";
               G.emoji(c, w.em, q[0], q[1] - sz * 0.5 - Math.abs(Math.sin(G.t * 4 + j)) * sz * 0.12, sz);
+              if (sz > 10) {
+                var fs = clamp(sz * 0.5, 10, 14),
+                  ty = q[1] - sz * 1.15 - j * (fs + 3);
+                G.text(c, w.nm.toUpperCase(), q[0] + 1, ty + 1, fs, "#000");
+                G.text(c, w.nm.toUpperCase(), q[0], ty, fs, w.vip ? "#fde047" : "#fff");
+              }
             });
             if (drop) {
               var q = P(s, 8.6, 4 + Math.sin(G.t * 4) * 0.3, p.z),
@@ -646,7 +658,7 @@
         var _r3 = s.riders[_i5],
           _x2 = 8,
           _y = 60 + _i5 * 28,
-          _w = 96;
+          _w = 112;
         c.fillStyle = _r3 ? "rgba(10,10,20,0.7)" : "rgba(10,10,20,0.35)";
         c.fillRect(_x2, _y, _w, 24);
         if (!_r3) {
@@ -657,8 +669,8 @@
         c.fillRect(_x2, _y, 5, 24);
         c.fillStyle = "#000";
         G.emoji(c, _r3.em, _x2 + 18, _y + 12, 15);
-        G.text(c, "STOP " + (_r3.dest + 1), _x2 + 32, _y + 8, 7, "#fff", "left");
-        G.text(c, Math.max(0, Math.round(s.stops[_r3.dest].z - cab.z)) + "m  $" + _r3.fare, _x2 + 32, _y + 18, 7, _r3.col, "left");
+        G.text(c, _r3.nm.toUpperCase(), _x2 + 32, _y + 8, 7, "#fff", "left");
+        G.text(c, "STOP " + (_r3.dest + 1) + " " + Math.max(0, Math.round(s.stops[_r3.dest].z - cab.z)) + "m", _x2 + 32, _y + 18, 7, _r3.col, "left");
       }
       s.pops.forEach(function (o, i) {
         c.globalAlpha = Math.min(1, o.t * 2);
