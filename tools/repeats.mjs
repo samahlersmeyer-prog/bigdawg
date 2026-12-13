@@ -4,7 +4,7 @@
 //   node tools/repeats.mjs all      also list repeats among puzzles already played (for reference)
 //
 // A repeat is: Five - same word. Groups - same category name, or two groups sharing 2+ words.
-// Mini - two grids sharing 3+ entries (across or down). Strands - same theme title, same spangram,
+// Mini/Midi - see the crossword note below. Strands - same theme title, same spangram,
 // or 2+ theme words in common. Puzzles already played (bank index <= today) are left alone.
 // It also warns when a bank is about to run out and start over (that is a repeat too).
 import fs from "node:fs";
@@ -32,15 +32,41 @@ groups.forEach((x, a) => groups.slice(a + 1).forEach(y => {
   if (norm(x.n) === norm(y.n) || s.length >= 2) flag("Groups", x.i, y.i, `"${x.n}" / "${y.n}"${s.length ? " " + s.join(",") : ""}`);
 }));
 
+// Crosswords: the Mini (5x5, js/data.js) and the Midi (7x7, games/g_midi.js) on one timeline by play date,
+// since people play both every day. An upcoming grid may not reuse any clue already used in either game,
+// any answer of 4+ letters already used in either game, or a 3-letter answer used in the last 30 days.
 const BLACK = { A: [0, 24], B: [4, 20], C: [0, 4, 20, 24] };
-const entries = m => {
+const miniEntries = m => {
   const g = Array(25).fill(""), bl = BLACK[m.p];
   for (let r = 0; r < 5; r++) { let k = 0; for (let c = 0; c < 5; c++) if (!bl.includes(r * 5 + c)) g[r * 5 + c] = m.a[r][k++]; }
   const downs = [0, 1, 2, 3, 4].map(c => [0, 1, 2, 3, 4].map(r => g[r * 5 + c]).join(""));
-  return [...m.a, ...downs];
+  return [...m.a.map((w, i) => [w, m.ca[i]]), ...downs.map((w, i) => [w, m.cd[i]])];
 };
-const E = MINIS.map(entries);
-E.forEach((a, i) => E.slice(i + 1).forEach((b, k) => { const s = shared(a, b); if (s.length >= 3) flag("Mini", i, i + 1 + k, s.join(",")); }));
+const MIDIS = JSON.parse(fs.readFileSync("games/g_midi.js", "utf8").match(/const PUZ = (\[.*?\]);\n/s)[1]);
+const midiEntries = p => {
+  const b = i => p.g[i] === "#", A = [], D = [];
+  for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) {
+    const i = r * 7 + c; if (b(i)) continue;
+    if ((c === 0 || b(i - 1)) && c < 6 && !b(i + 1)) { let w = ""; for (let k = c; k < 7 && !b(r * 7 + k); k++) w += p.g[r * 7 + k]; A.push(w); }
+    if ((r === 0 || b(i - 7)) && r < 6 && !b(i + 7)) { let w = ""; for (let k = r; k < 7 && !b(k * 7 + c); k++) w += p.g[k * 7 + c]; D.push(w); }
+  }
+  return [...A.map((w, i) => [w, p.a[i]]), ...D.map((w, i) => [w, p.d[i]])];
+};
+const MIDI_OFF = 29; // Midi day 1 = Nov 4, 2026 = Mini day 30
+const grids = [...MINIS.map((m, i) => ({ game: "Mini", i, day: i, e: miniEntries(m) })),
+  ...MIDIS.map((m, i) => ({ game: "Midi", i, day: i + MIDI_OFF, e: midiEntries(m) }))].sort((a, b) => a.day - b.day);
+const clueKey = c => String(c).toLowerCase().replace(/[^a-z0-9_]/g, "");
+const seenW = new Map(), seenC = new Map();
+for (const g of grids) {
+  const why = [];
+  for (const [w0, c] of g.e) {
+    const w = w0.toLowerCase(), pw = seenW.get(w), pc = seenC.get(clueKey(c));
+    if (pw && (w.length >= 4 || g.day - pw.day <= 30)) why.push(`${w.toUpperCase()} (${pw.game} #${pw.i + 1})`);
+    if (pc) why.push(`clue "${c}" (${pc.game} #${pc.i + 1})`);
+  }
+  for (const [w, c] of g.e) { seenW.set(w.toLowerCase(), g); seenC.set(clueKey(c), g); }
+  if (why.length) (g.day > DAY ? out : past).push(`${g.game} #${g.i + 1}: ${why.join(", ")}`);
+}
 
 STRANDS.forEach((a, i) => STRANDS.slice(i + 1).forEach((b, k) => {
   const wa = a.w.map(x => x[0]), wb = b.w.map(x => x[0]), s = shared(wa, wb), why = [];
@@ -51,8 +77,8 @@ STRANDS.forEach((a, i) => STRANDS.slice(i + 1).forEach((b, k) => {
 }));
 
 if (showAll && past.length) console.log("Already played (left alone):\n  " + past.join("\n  "));
-for (const [name, bank] of [["Five", ANSWERS], ["Groups", PUZZLES], ["Mini", MINIS], ["Strands", STRANDS]]) {
-  const left = bank.length - 1 - DAY;
+for (const [name, bank, off = 0] of [["Five", ANSWERS], ["Groups", PUZZLES], ["Mini", MINIS], ["Midi", MIDIS, MIDI_OFF], ["Strands", STRANDS]]) {
+  const left = bank.length - 1 - (DAY - off);
   if (left < 21) console.warn(`repeats: ${name} bank starts over in ${left + 1} day(s) (on day #${bank.length + 1}) - add more puzzles`);
 }
 if (out.length) { console.error("repeats: upcoming puzzles repeat earlier ones:\n  " + out.join("\n  ")); process.exit(1); }

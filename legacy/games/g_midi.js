@@ -162,149 +162,149 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
     "a": ["Trade", "Get to", "Small-sized", "Point at the target", "Pull, as a car", "Crusty roll", "Interior", "Network point"],
     "d": ["Volleyball move before a spike", "Server", "Oscar nominee, maybe", "\"That was close!\"", "Jog the memory of", "Instrument with 88 keys", "Related (to)", "\"I ___ what you did there\""]
   }, {
-    "g": "###ITEM##SNARE#MANTRAROD#TOTINDOOR#CELLO##EYED###",
-    "a": ["Thing on a list", "Trap", "Motto", "Fishing pole", "Toddler", "Like a batting cage", "Big string instrument", "Looked at"],
-    "d": ["Place to stay", "Ink on skin", "Mistake", "Burger patty", "Horse seat", "Cash", "Sushi base", "Not new"]
+    "g": "###TWIT##WHINE#THENCEGEE#NUNRANGER#OCCUR##WHEY###",
+    "a": ["Silly goof", "Complain like a tired toddler", "From there, old-style", "\"Golly!\"", "Sister of the cloth", "Park worker in a flat hat", "Take place", "Curds' partner"],
+    "d": ["Most common word in English", "Trophy taker", "Rack up, as fees", "Thirteen-year-old, e.g.", "From where, old-style", "Lead a class", "Get taller", "Fella"]
   }, {
-    "g": "###MUST##LUNAR#RIDDLEWAS#OAKATTEND#SIEGE##HONG###",
-    "a": ["Have to", "Of the moon", "Brain teaser", "Used to be", "Acorn tree", "Go to, as a game", "Castle attack", "___ Kong"],
-    "d": ["Muck", "Untied", "Caesar or Cobb", "Long hike", "Hear out", "3:1, for example", "Clean, as a car", "Omelet need"]
+    "g": "LEVY###AXIOM##CASUAL#EMU#RAW#SATIRE##LUNGE###GEEK",
+    "a": ["Tax to collect", "Self-evident truth", "Like Friday dress at work", "Australian bird that can't fly", "Like sushi fish", "The Onion's specialty", "Fencing thrust", "Tech whiz"],
+    "d": ["Shoe string", "Finals, e.g.", "Seen with the eyes", "\"Who, me?\" reply", "Of the sea", "Big", "Monday through Sunday", "Yank"]
   }, {
-    "g": "###PEST##RADAR#PETITEJET#TIEUNISON#MANOR##PLAN###",
-    "a": ["Mosquito, to a camper", "Weather tracker", "Small-sized", "Fast plane", "Score of 7-7, e.g.", "All together", "Big country house", "Game ___"],
-    "d": ["Gentle tap", "Newspaper boss", "Smooth, shiny fabric", "Christmas ___", "Part of the eye", "___ code", "Leap", "Boy"]
+    "g": "###NAME##HONEY#BOTTLEEAR#ITSLYRICS#MOORS##SURE###",
+    "a": ["What a name tag shows", "Sweetener a bear goes after", "Message holder found on a beach", "Corn unit on the cob", "Belonging to the thing", "Words in a song", "Ties up at the dock", "\"You bet!\""],
+    "d": ["Word before \"so fast!\"", "Class clown's goofy behavior", "Turns to a puddle, like a snowman in March", "Sizes up", "Movie genre for Halloween night", "Louisiana swamp", "Shady trees lining old streets", "Heated anger"]
   }, {
-    "g": "BASS###ALIKE##RISING#BAT#GOT#SENIOR##RINSE###PEEK",
-    "a": ["Low voice", "Two peas in a pod, so to speak", "Going up", "Slugger's tool", "Received", "Twelfth grader", "Wash off with water", "Quick look"],
-    "d": ["Snide remark", "Fake name", "Sibling", "Slope glider", "Car's heart", "Honker on the pond", "Long hike", "Little bite"]
+    "g": "DATA###IDOLS##AMULET#LIT#DID#NEBULA##DICEY###BEDS",
+    "a": ["Phone plan allotment", "Teen bedroom poster subjects", "Lucky charm worn on a chain", "Turned on, like a candle", "Pulled off, as a task", "Cloud of space dust", "Risky", "Bunks and cribs"],
+    "d": ["Old phone's rotary part", "Office manager, for short", "Bragged about loudly", "Every last one", "Tempt", "Like most bathroom floors", "Seven of them make a week", "Baby's mealtime cover"]
   }, {
-    "g": "###EACH##TABLE#TERRORMOM#OWEORPHAN#SALAD##THEM###",
-    "a": ["Every one", "Dinner spot", "Fear", "Mother", "Be in debt", "Annie, for one", "Caesar or Cobb", "Those people"],
-    "d": ["Corn unit", "Overseas", "Circus funnyman", "Present!", "Side of the head", "Hebrew scripture", "Majority", "Easter dinner centerpiece"]
+    "g": "SHOO###HAUNT##ALTERS#MOB#AHA#SIGNED##DICED###GETS",
+    "a": ["\"Scram, cat!\"", "Spook, like a ghost", "Takes in, as a dress", "Rowdy crowd", "\"I've got it!\"", "Put a name on, like a jersey", "Cut into cubes", "Understands"],
+    "d": ["Phony", "Angel rings", "Topped at auction", "Loneliest number", "Hypnotic state", "Bed layer", "Throws in", "Band's booking"]
   }, {
-    "g": "STAG###ORBIT##FORGOT#TOO#MID#PANAMA##DETER###TORN",
-    "a": ["Male deer", "Circle the Earth", "Blanked on", "Also", "Middle", "Straw hat style", "Discourage", "Ripped"],
-    "d": ["Squishy", "Girl Scout group", "Overseas", "Band booking", "Ketchup base", "Kitchen clock", "Mend, as a sock", "Hoop's dangler"]
+    "g": "###HEAR##CARGO#MADRASBAR#APEOCTANE#SHORT##HONK###",
+    "a": ["Catch with your ears", "Ship's load", "Plaid cotton fabric", "Chocolate ___", "Copy", "Gas pump rating", "Not tall", "Goose's call"],
+    "d": ["Ate, as for lunch", "Straying off course", "Wide open, like a stunned mouth", "Climbed, like the sun", "Milk container", "Tough-guy", "Nonsense!", "Noah's big boat"]
   }, {
-    "g": "###GLAD##BEIGE#PELVISRAW#ELKORACLE#ARRAY##DYER###",
-    "a": ["Happy", "Tan shade", "Hip bones", "Uncooked", "Large antlered animal", "Fortune teller", "Impressive display", "Fabric colorer"],
-    "d": ["Hair goop", "Full of energy", "Nimble", "Office furniture", "\"___ of dog\"", "Block, in fencing", "Street", "Sedan or SUV"]
+    "g": "###HOME##SEPIA#SIRENSHUE#ROTUPROAR#NERDS##GRAD###",
+    "a": ["Where the heart is", "Old-photo brown", "Ambulance wails", "Shade", "Go bad", "Big commotion", "Brainiacs", "Diploma holder"],
+    "d": ["That woman", "Carmen and Tosca", "Under 18", "Sunrise direction", "Mountain range", "Awesome", "Put on the wall", "Not divisible by two"]
   }, {
-    "g": "###PASS##BERTH#BIRDIERUG#ENDEDGING#AGENT##PERK###",
-    "a": ["Get through, as an exam", "Bunk on a ship", "One under par", "Floor covering", "Finish", "Lawn border", "Secret ___", "Job bonus"],
-    "d": ["Miles ___ hour", "Passionate", "Bee's attack", "Backyard storage building", "Larger", "Move a little", "Harvest", "Pen filler"]
+    "g": "PATH###EUROS##GROWTH#SAW#ROB#SEDATE##LITER###PALM",
+    "a": ["Garden walkway", "Money in Paris and Rome", "Increase", "Woodworker's cutter", "Hold up, like a bank", "Calm and quiet", "Soda bottle size", "Beach tree"],
+    "d": ["Coat hooks on a wall", "Vibes people give off", "Gardener's hand shovel", "\"___ are you?\"", "Rock layers", "Place with room service", "Raised strip along a road", "Chip partner"]
   }, {
-    "g": "DUAL###ASSET##TACTIC#AGE#RUN#ENTIRE##TENSE###AGED",
-    "a": ["Twofold", "Valuable thing", "Game plan", "Birthday number", "Home ___", "Whole", "Nervous", "Like fine cheese"],
-    "d": ["Stats", "Data plan amount", "Climb", "Allow", "Exhausting", "Hex", "Must have", "Earl Grey, e.g."]
+    "g": "TACT###SLOOP##ABROAD#RUN#GOB#MELODY##RIDGE###PAYS",
+    "a": ["Diplomatic touch", "One-masted sailboat", "Overseas", "Baseball point", "Big glob", "Tune", "Mountain crest", "Picks up the check"],
+    "d": ["Old Russian ruler", "Taylor Swift release", "Boxer's rest spot", "Also", "Tiered Asian tower", "Shady", "Playoff rest weeks", "Edge of a cup"]
   }, {
-    "g": "ROCK###OTHER##STAYED#YES#DEW#RESUME##RECON###TEST",
-    "a": ["Stone", "The ___ side", "Remained", "A nod means this", "Morning moisture on grass", "Job application doc", "Scouting mission", "Pop quiz, for one"],
-    "d": ["Pink-cheeked", "River animal that floats on its back", "Water after a shot, e.g.", "Door opener", "Cut back", "Sample tapes", "Left", "Volleyball move before a spike"]
+    "g": "SMOG###PORES##AVATAR#NET#LUG#DOCILE##RAVEL###DADS",
+    "a": ["City haze", "Skin openings", "Online profile pic", "Tennis divider", "Haul", "Tame", "Tangle", "Pops"],
+    "d": ["Bridge length", "Touched, emotionally", "Speech maker", "Obtain", "Spit", "Reigned", "Sets, like Jell-O", "Rotten fellow"]
   }, {
-    "g": "##SUN###THREW#CHANGEROIL#LAYBELIEVE#FORCE###WET##",
-    "a": ["Daytime star", "Tossed", "Game ___", "Car fluid", "Put down", "Trust", "\"May the ___ be with you\"", "Soggy"],
-    "d": ["Not deep", "Coffee server", "Ignore", "Robber", "Basket-making work", "Corn holder", "Bread for a Reuben", "Anger"]
+    "g": "##NEW###PIVOT#LATERALAIR#DUOGRADING#STINT###EGG##",
+    "a": ["Fresh out of the box", "Basketball footwork move", "Sideways football pass", "What you breathe", "Twosome", "Teacher's weekend chore", "Short stretch on the job", "Omelet need"],
+    "d": ["Fertilizer compound", "Night before a holiday", "Choice of phrasing", "Socks come in them", "Trash talk", "Video call delay", "Campfire fuel", "Volleyball save"]
   }, {
-    "g": "###PASS##CASTE#GOTTENTEA#REDHERBAL#ASSAY##NEED###",
-    "a": ["Get through, as an exam", "Social class", "Received", "Earl Grey, e.g.", "Stop sign color", "Like chamomile tea", "Test, as ore", "Must have"],
-    "d": ["Gentle tap", "Off course", "Strong metal", "Hit the button on an email", "Rough", "V-shaped flyers", "Compared to", "Not good"]
+    "g": "GALA###AMISS##SOCKET#HUH#SAC#RETAKE##NAMED###GENE",
+    "a": ["Black-tie party", "Out of order", "Light bulb holder", "\"Come again?\"", "Pouch, in biology", "Second go at a test", "Called", "DNA unit"],
+    "d": ["Deep cut", "Love affair, in French", "Crusty growth on rocks", "Pose a question", "Bagel seed", "Not single", "Hand over", "Game of \"You're it!\""]
   }, {
-    "g": "###GASP##CIRCA#CANTORBUT#ERAATTIRE#SILLY##HEEL###",
-    "a": ["Sharp breath", "Around, with a date", "Synagogue singer", "However", "The '90s, e.g.", "Clothing", "Goofy", "Shoe part"],
-    "d": ["Card game: ___ rummy", "Blood vessel from the heart", "Final tally", "___ legal", "Herd on a ranch", "Adorable one", "Big party", "Sick"]
+    "g": "MAMA###OWING##SANDAL#SKI#PAL#ENMITY##GONER###OGRE",
+    "a": ["\"___ Mia!\"", "In debt", "Flip-flop cousin", "Slalom gear", "Pen ___ (letter-writing friend)", "Bad blood", "Doomed one", "Shrek, for one"],
+    "d": ["Green growth on the north side of a tree", "Up and alert", "Coal country work", "Word in \"rock ___ roll\"", "Wide open, like a hole", "\"See ya ___!\"", "Ancient Greek harp", "Barnyard sound"]
   }, {
-    "g": "###TOSS##MOUTH#TATTOOBET#LOTUNUSED#STRUT##THEM###",
-    "a": ["Throw", "River's end", "Ink on skin", "Wager", "Parking ___", "Brand new", "Walk proudly", "Those people"],
-    "d": ["Toddler", "Plug spot", "Rose", "Basketball attempt", "Grown-up", "After ninth", "Flop", "Total"]
+    "g": "SAND###PROUD##AGREED#TOM#CUP#NATIVE##LADEN###NETS",
+    "a": ["Sandcastle stuff", "Beaming with pride", "\"Deal!\"", "Male turkey", "Coffee mug", "Born there", "Loaded down", "Hockey goals"],
+    "d": ["Small quarrel", "Gas in some light bulbs", "Ordinary", "Owed, like a library book", "Make up your mind", "Fluffy comforter cover", "Pig enclosures", "Summer glow"]
   }, {
-    "g": "###PEST##CASTE#FALCONBUN#OLDENCORE#AGENT##DIRE###",
-    "a": ["Mosquito, to a camper", "Social class", "Atlanta NFL bird", "Hot dog holder", "Not new", "\"One more song!\"", "Secret ___", "Desperate"],
-    "d": ["Buddy", "Walk someone out", "Swiped a base", "Care for", "Zodiac crab", "Mushrooms, e.g.", "Necklace piece", "Single"]
+    "g": "###NOSE##ZONED#SOWINGCON#ODEALIENS#GANGS##ERGO###",
+    "a": ["Smelling organ", "Spaced out", "Planting seeds", "Swindle", "Poem of praise", "Space visitors", "Crews", "Hence, in logic"],
+    "d": ["This very moment", "Burger toppings that make you cry", "Mails off", "Rim", "City rules for what gets built where", "Like rooftop panels", "Hamster's home", "Sense of self"]
   }, {
-    "g": "SASH###TULIP##EDITOR#WIG#LIT#THRIVE##TOTAL###WELL",
-    "a": ["Pageant ribbon", "Spring flower from bulbs", "Newspaper boss", "Fake hair", "Turned on, as a lamp", "Flourish", "Sum", "Water source"],
-    "d": ["Beef ___", "IRS review", "Small", "Single or double", "Well-mannered", "Opponent", "Say", "Paddle"]
+    "g": "CLAW###HOGAN##OBEYED#PEN#WOK#STABLE##SPILT###PESO",
+    "a": ["Crab's pincher", "Navajo home", "Followed orders", "Ballpoint, e.g.", "Stir-fry pan with a round bottom", "Steady", "Like milk you shouldn't cry over", "Mexican money"],
+    "d": ["Karate move", "Earring spots", "Hollywood dealmakers", "Path", "First-day rookie", "American Girl products", "Low-carb diet", "Home-screen icon"]
   }, {
-    "g": "###HURT##CANOE#NATIVETAN#TENHITTER#AVOID##WERE###",
-    "a": ["Injured", "Paddled boat", "Local", "Beach color", "Perfect score", "Batter", "Steer clear of", "\"We ___ robbed!\""],
-    "d": ["Ball cap, e.g.", "Joined", "Mars explorer", "High schooler", "Synagogue singer", "Overly trusting", "Melt", "Score of 7-7, e.g."]
+    "g": "###WOES##CHUTE#RHYTHMBAA#LEILINGER#ASCOT##HEED###",
+    "a": ["Troubles", "Water park slide", "Drummer's beat", "Lamb's cry", "Hawaiian flower necklace", "Hang around after the party", "Fancy neck scarf", "Pay attention to"],
+    "d": ["Toddler's endless question", "Spot to plug in a charger", "Old-time knockout gas", "Big rig", "Shot at winning", "Bump in pay", "Dull and boring", "Thor, for one"]
   }, {
-    "g": "###GIFT##MANIA#GOLDENBET#ELKUNITED#LIVED##KEEN###",
-    "a": ["Birthday present", "Craze", "Retriever type", "Wager", "Large antlered animal", "Joined", "Resided", "Eager"],
-    "d": ["Gallon, for short", "Certainly", "Diamond or gridiron", "Fish home", "Reason for a crime", "Wish granter", "Costco buying style", "Perfect score"]
+    "g": "###BOTH##RUPEE#SETTLESUP#ILLTRAINS#AGING##TERN###",
+    "a": ["The two together", "Money in India", "Agree to a deal out of court", "\"What's ___?\"", "Under the weather", "Amtrak fleet", "Getting older", "Gull's seaside cousin"],
+    "d": ["\"Yes, ___...\"", "___ out (choosing not to join)", "Poker player's giveaways", "Back of the foot", "Fix up", "Power spike", "Batting average, e.g.", "Countryside lodge"]
   }, {
-    "g": "###SPAT##BIRCH#POTATOFLU#YOURANGER#OCCUR##MEET###",
-    "a": ["Little fight", "Tree with white bark", "French fry source", "Winter bug", "Not me", "Park worker", "Happen", "Track event"],
-    "d": ["Dog command", "Bedtime talk with God", "Oscar nominee, maybe", "You, in old hymns", "Dribble", "Spot", "Not to", "Instinct"]
+    "g": "###COST##NACHO#MENTORMEW#ANTACTIVE#SCONE##HANK###",
+    "a": ["Price tag amount", "Cheesy chip", "Trusted guide", "Kitten's sound", "Picnic crasher", "On the go", "Tea-time pastry", "Coil of yarn"],
+    "d": ["Soup container", "Eight notes up the scale", "Glowed", "Wrong you can sue over", "Fig ___ (cookie)", "Hot spot for fans", "Smoosh, like potatoes", "Squid's defense"]
   }, {
-    "g": "SOFA###TULIP##ATOMIC#YEW#RUN#RELATE##RATIO###BEEN",
-    "a": ["Couch", "Spring flower from bulbs", "___ bomb", "Evergreen shrub", "Home ___", "Connect", "3:1, for example", "Has ___ there, done that"],
-    "d": ["Dog command", "Exterior", "Daisy or rose", "Point at the target", "Captain Hook, e.g.", "Adorable one", "Bright sign gas", "Science room"]
+    "g": "ACID###MAMAS##PRAYED#SAG#CAB#TENURE##SIREN###LEST",
+    "a": ["Sour substance in batteries", "Moms", "Said grace", "Droop", "Yellow taxi", "Job security for a professor", "Fire truck wail", "For fear that"],
+    "d": ["Guitar speakers", "Gem weight unit", "Pictures", "Sunup to sundown", "Locked tight", "Truth-or-___ picks", "Not straight", "Zero, in soccer"]
   }, {
-    "g": "###STAB##SURGE#GENERAYEW#BEDENABLE#ARGUE##REED###",
-    "a": ["Try", "Rush", "Plural of genus", "Evergreen shrub", "Where you sleep", "Make possible", "Bicker", "Clarinet part"],
-    "d": ["Daytime star", "___ clef", "See eye to eye", "Necklace piece", "Sewer contents", "Country or hip-hop, e.g.", "Twelve months", "Flower before it opens"]
+    "g": "###GOSH##LOTTO#LATTESPUP#EWEESTERS#ATOMS##TYPO###",
+    "a": ["\"Golly!\" alternative", "Ticket game with big jackpots", "Coffee shop orders with foam", "Young dog", "Mother sheep", "Fruity chemistry compounds", "Matter's building blocks", "Spelling slip"],
+    "d": ["Received", "Playful river swimmers", "Simmers, like a grudge", "Garden waterer", "Portable computer", "Hearty, like a cheer", "Bog fuel", "Moody rock genre"]
   }, {
-    "g": "###EMIT##CRANE#TRANCEFEE#NUNLEADER#OTTER##PHEW###",
-    "a": ["Give off", "Construction lifter", "Daze", "Charge", "Convent sister", "Captain", "River animal that floats on its back", "\"That was close!\""],
-    "d": ["The '90s, e.g.", "Way", "Run up, as a debt", "High schooler", "Make", "Chompers", "Box office bomb", "Morning moisture on grass"]
+    "g": "###PUSH##DUNNO#LOTIONNAG#OWEORGANS#EVENS##LADY###",
+    "a": ["Door sign opposite PULL", "\"Beats me\"", "Sunscreen, e.g.", "Bug repeatedly", "Have an IOU out", "Heart and lungs", "2, 4 and 6", "Woman of grace"],
+    "d": ["Set down", "Labor groups", "Blankets in white", "Sharpen, as a skill", "Stubbornly determined", "Caterpillar, technically", "Christmas carol word", "Whichever"]
   }, {
-    "g": "SLAB###CONES##ACIDIC#RUM#LAW#SALINE##LOCAL###WALL",
-    "a": ["Thick piece of concrete", "Orange traffic markers", "Sour, like lemon juice", "Pirate's drink", "Rule", "Salty solution", "Nearby", "Green Monster, e.g."],
-    "d": ["Reminder of an old cut", "Center point", "Zoo resident", "Where you sleep", "Sand compound", "Panama waterway", "Water source", "Not high"]
+    "g": "SCAM###HUMAN##OPINED#WIG#EEL#DOODLE##SALVE###TEES",
+    "a": ["Fake prize phone call, e.g.", "Not a robot", "Gave a two cents' worth", "Clown's rainbow hairpiece", "Snakelike swimmer at the aquarium", "Notebook margin sketch", "Soothing ointment", "Golf ball holders"],
+    "d": ["Netflix offering", "Valentine's Day archer", "Pals, south of the border", "Chess piece, informally", "Haystack hider", "Dig deep into", "Wine sediment", "Oatmeal grain"]
   }, {
-    "g": "###ALUM##ARENA#ENTAILIVY#DOTREOPEN#INNER##STEP###",
-    "a": ["Graduate, for short", "Sports venue", "Involve", "Wrigley wall plant", "Period, online", "Open again", "Interior", "Stair part"],
-    "d": ["Museum display", "Captain", "Labor group", "Shake's cousin", "Somebody", "Concert or game, e.g.", "Colored part of the eye", "Energy"]
+    "g": "###ORBS##DWELL#BONSAIMOM#IMPORANGE#ONION##TEND###",
+    "a": ["Glowing spheres", "Reside", "Tiny potted tree", "Mother's Day honoree", "Little rascal", "Fruit or color", "Tear-jerking veggie", "Look after, as a garden"],
+    "d": ["Possess", "Quit the job", "Point the finger", "Banana peel mishap", "Website address part", "Carried", "Up for debate", "Head bob of agreement"]
   }, {
-    "g": "HERE###ARENA##TRADER#HOP#RID#RETINA##ROAST###PLEA",
-    "a": ["Present!", "Sports venue", "Deal maker", "Bunny move", "Free (of)", "Part of the eye", "Pot ___", "Request"],
-    "d": ["Has, in old hymns", "Mistake", "Grim ___", "Finish", "From the air", "Wash off with water", "Stats", "Spinning toy"]
+    "g": "###OARS##MURAL#PATINALAX#SKYOLIVES#SEMIS##TRAM###",
+    "a": ["Rowboat pair", "Painting on a building's side", "Green coating on old copper", "Loose, like rules", "Where clouds drift", "Martini garnishes", "Playoff round before the finals", "Ski resort cable car"],
+    "d": ["Not home", "Comes up", "Puts in order", "Totally crush it, in slang", "Highest points, mathematically", "More washed out", "Unable to find the way", "Pep"]
   }, {
-    "g": "###LESS##MONTH#TATTOORUN#IREATTIRE#FORCE##TRAY###",
-    "a": ["Not as much", "December, e.g.", "Ink on skin", "Home ___", "Anger", "Clothing", "\"May the ___ be with you\"", "Lunch carrier"],
-    "d": ["Parking ___", "Whole", "Shop", "Sneaker", "Motto", "Homework helper", "River floater", "Slippery, like winter roads"]
+    "g": "###HERE##SITES#MISHAPSUM#ICYASPECT#KILNS##ICED###",
+    "a": ["\"Present!\" alternative", "Web pages", "Small accident", "Bottom line of an addition problem", "Slippery, like a January sidewalk", "Angle of a problem", "Pottery ovens", "Like summer tea"],
+    "d": ["___ and hers towels", "Moral code", "Respond", "Catch sight of", "Easy as pie", "Spotify stream", "Bushy-tailed South American monkey", "Finale"]
   }, {
-    "g": "###ROOF##SAUNA#SEPTICDOT#COTINTERN#RALLY##TREK###",
-    "a": ["Top of a house", "Hot room at the gym", "___ tank", "Period, online", "Camp bed", "Summer office helper", "Comeback", "Long hike"],
-    "d": ["Hip-hop music", "Public uproar", "Ring maker", "True thing", "Agree out of court", "Sub's sound system", "Soil", "Large antlered animal"]
+    "g": "###AREA##TRUST#PRESTOCHI#HEMRAPPER#ISLES##BEEP###",
+    "a": ["Length times width", "Faith", "\"Ta-da!\" word for a magician", "Greek letter that looks like an X", "Pants edge to take up", "Drake or Eminem", "Small islands", "Microwave's done signal"],
+    "d": ["\"We ___ family\"", "Hurries", "Fruity-smelling compound", "Tiny building block of matter", "Three-base hit", "Moon stage", "Baby's bed", "Rally spirit"]
   }, {
-    "g": "###AMID##DRONE#SETTLEOWN#HEMVIOLET#ENTER##REED###",
-    "a": ["In the middle of", "Flying camera", "Agree out of court", "Have", "Skirt edge", "Purple flower", "Come in", "Clarinet part"],
-    "d": ["Museum display", "Mom", "Small bay", "Consider", "Stand for", "Pigs", "Finished", "Was ahead"]
+    "g": "###HOUR##PAUSE#PASTELARC#CRYHIKERS#EMERY##META###",
+    "a": ["Sixty minutes", "Button on a remote", "Soft Easter color", "Rainbow's shape", "Shed tears", "Trail walkers", "___ board (nail file)", "Self-referential"],
+    "d": ["Holds onto", "Public protest", "App's audience", "Count (on)", "Ketchup serving at a drive-thru", "Like 2, 3, 5 and 7", "Throat-clearing \"Excuse me\"", "The Roaring Twenties, e.g."]
   }, {
-    "g": "###IRIS##SCENT#ROYALEZOO#PEPOUTLET#OTHER##MEET###",
-    "a": ["Colored part of the eye", "Smell", "Battle ___", "Animal park", "Energy", "Plug spot", "The ___ side", "Track event"],
-    "d": ["Slippery, like winter roads", "Grim ___", "Small bay", "Stair part", "Calm", "Paper ___", "Video call app", "Allow"]
+    "g": "###FALL##MOVIE#CORONAFLU#WEDLESSEN#EASED##ANEW###",
+    "a": ["Leaf-raking season", "Theater showing", "Sun's glowing ring", "Winter bug", "Got married", "Ease up", "Let up", "From the top"],
+    "d": ["Supporting", "Openly declared", "Sheets and towels", "Pencil core", "Chocolate dessert", "Spotless", "Dog's itchy pest", "Hem a skirt, say"]
   }, {
-    "g": "###SPEC##SOLAR#SENATEBUS#NEWLEADER#ADMIT##HEED###",
-    "a": ["Detail, for short", "Sun-powered", "Congress chamber", "School ride", "Brand-___", "Captain", "Let in", "Listen to"],
-    "d": ["Boy", "Earth, e.g.", "Picky ___", "Ship's staff", "___ Street", "Soft leather", "Boring", "Pulled off"]
+    "g": "###WAIT##PANDA#GOSSIPSUN#WOETICKET#USHER##NEON###",
+    "a": ["\"Hold on!\"", "Bamboo-munching bear", "Juicy rumor", "Beach day essential", "Sorrow", "Concert entry", "Theater seat guide", "Bright sign glow"],
+    "d": ["Existed", "Pick up the phone", "Numbskull", "Duct ___", "Rain cape", "Outward look", "Shock", "Barbie's beau"]
   }, {
-    "g": "###PAPA##MIMIC#NATIONFIT#DUEACROSS#SHIFT##TEXT###",
-    "a": ["Daddy", "Copycat", "Country", "In shape", "Owed", "Clue direction opposite of down", "Work schedule block", "Phone message"],
-    "d": ["Peach center", "Surrounded by", "Devout", "Teen skin problem", "Grid of numbers", "Specialty", "Quick", "Often, in poems"]
+    "g": "###HOGS##PIXEL#DOMINOTAD#DUGELITES#CLUES##HYMN###",
+    "a": ["Takes more than a fair share", "Tiny dot on a screen", "Spotted tile that topples", "Smidgen", "Shoveled", "Top players", "Detective's finds", "Church song"],
+    "d": ["Object form of \"he\"", "Rust and other oxygen compounds", "Category above species", "Long, tiring trudge", "Medal stand", "Dawdle", "Gadgets and gizmos", "Number of fingers"]
   }, {
-    "g": "###BOSS##CARAT#SENATEDIN#NIPENSIGN#ACUTE##LESS###",
-    "a": ["Person who signs your paycheck", "Diamond weight", "Congress chamber", "Racket", "Little bite", "Naval officer", "Sharp, like an angle under 90°", "Not as much"],
-    "d": ["Forbid", "Bowl game fruit", "Smooth, shiny fabric", "Stair part", "Population count", "\"Ever ___ I was a kid...\"", "Pass out cards", "Belonging to it"]
+    "g": "RANT###ALOHA##MOTELS#POI#LID#FOREGO##NIGHT###BETS",
+    "a": ["Angry tirade", "Hawaiian hello", "Roadside stops for the night", "Hawaiian taro paste", "Jar top", "Skip", "When stars come out", "Wagers"],
+    "d": ["Skate park slope", "Standoffish", "Idea", "Article before \"end\"", "Claim without proof", "Sense for seeing", "Polka ___", "Tease playfully"]
   }, {
-    "g": "###PACT##CELLO#CARBONSON#EWEOBTAIN#FRONT##TART###",
-    "a": ["Agreement", "Big string instrument", "Element in diamonds", "Boy", "Female sheep", "Get", "Leading side", "Sour"],
-    "d": ["Miles ___ hour", "Even though", "Circus funnyman", "Attitude", "Synagogue singer", "Hooded snake", "Squishy", "Picnic pest"]
+    "g": "###YARD##POSER#NAUSEAFIT#ELMACROSS#CHOPS##EELS###",
+    "a": ["Three feet", "Fake who's trying too hard", "Seasick feeling", "In good shape", "Shade tree with toothy leaves", "Clue direction that isn't down", "Karate moves", "Slithery sushi swimmers"],
+    "d": ["Second person", "Size up", "Fishing rod spools", "Small sip of whisky", "Beat a cop walks", "Cozy little specialty", "Clock's front", "Photo ___"]
   }, {
-    "g": "###PIPE##RENAL#CENSUSMET#USEEDIBLE#TAROT##AREA###",
-    "a": ["Plumber's tube", "Of the kidneys", "Population count", "Ran into", "Put to work", "Safe to eat", "Fortune-telling cards", "Region"],
-    "d": ["Writer's tool", "Put-down", "Remote button", "\"Or ___!\"", "Hang up the cleats", "Closet wood", "Self-referential", "Feathery scarf"]
+    "g": "###NEAT##COMMA#RETAINCAM#ITSOVERLY#MENUS##ANTE###",
+    "a": ["Tidy", "Pause mark in a sentence", "Keep", "Doorbell video device", "___ a wrap!", "Too", "Restaurant handouts", "Poker chip to start a hand"],
+    "d": ["\"Just kidding!\"", "Messages with subject lines", "Friendship between nations", "Beach glows", "Sidewalk stuff", "Poe's nevermore bird", "Very long, deep sleep", "Regret"]
   }, {
-    "g": "##GAB###FOCUS#CRUELTYAIR#LIEREMAINS#DEPOT###TEN##",
-    "a": ["Chat", "Concentrate", "Meanness", "What a tire holds", "Fib", "Leftovers", "Bus station", "Perfect score"],
-    "d": ["Fancy eater", "Serve no one can return", "Gold bars", "Like chicken in a bucket", "Short stay on a team", "Sedan or SUV", "A nod means this", "Copy"]
+    "g": "##SHE###WHIPS#GRATINGNIP#TOYUNIFORM#GNOME###GEE##",
+    "a": ["That girl", "Beats, like cream", "Annoying, like a squeaky voice", "Little bite", "Lego set, e.g.", "Team jersey and pants", "Garden statue with a pointy hat", "\"Wow, thanks!\""],
+    "d": ["Molding, like clay", "Chart-topper", "Perfect example", "Twist out water", "Noisy sleeper's sound", "African antelope", "Basketball court spot", "Enemy"]
   }, {
-    "g": "###WHAT##CHOSE#GROUSEBEE#RANREALLY#ESSAY##WEEP###",
-    "a": ["\"Huh?\"", "Picked", "Complain", "Spelling contest", "Sprinted", "Truly", "School paper", "Cry"],
-    "d": ["Owl's question", "Every 60 minutes", "Test, as ore", "High schooler", "Hockey goal area", "V-shaped flyers", "Make, as coffee", "Once around the track"]
+    "g": "###ORCS##SNEAK#CLEAVEIRE#PEWNEEDED#FAVOR##OMEN###",
+    "a": ["Tolkien brutes", "Tiptoe", "Split with a big knife", "Wrath", "Sanctuary bench", "Required", "Kind deed", "Sign of things to come"],
+    "d": ["Single", "Grim ___", "Gave in", "Slant, like stats", "Shirt arm", "Coffee add-in", "Facts, for short", "Put on, like a coat"]
   }];
   var N = 7;
   var dayN = function dayN() {
