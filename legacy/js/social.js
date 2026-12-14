@@ -310,15 +310,16 @@ function showWeekReview(r) {
       var bar = el("i", null, md);
       bar.style.height = h + "px";
       var nm = el("span", null, x.name);
-      d.append(nm, el("small", null, x.pts + " pts" + (k === 0 && x.tb ? " · tiebreak" : "")), bar);
+      d.append(nm, el("small", null, x.pts + " pts"), bar);
     }
     pod.appendChild(d);
   });
   box.append(pod);
+  if (champ.tb) box.append(el("p", "sub", "".concat(champ.name, " ").concat(champ.tb, ".")));
   if (m) {
     var yc = el("div", "card");
     yc.append(el("span", "lbl", "Your week"));
-    yc.append(el("b", "big", "#".concat(m.rank, " of ").concat(r.players, " \xB7 ").concat(m.pts, " pts")), el("span", null, m.above && m.above.pts === m.pts ? "Tied with ".concat(m.above.name, " on points, lost the tiebreak") : m.above ? "".concat(m.above.pts - m.pts, " pts behind ").concat(m.above.name, " for #").concat(m.rank - 1) : m.below ? "".concat(m.pts - m.below.pts, " pts ahead of ").concat(m.below.name) : "Top of the board."));
+    yc.append(el("b", "big", "#".concat(m.rank, " of ").concat(r.players, " \xB7 ").concat(m.pts, " pts")), el("span", null, m.above && m.above.pts === m.pts ? "Tied with ".concat(m.above.name, " on points, lost the ").concat(r.face ? "face-off" : "tiebreak") : m.above ? "".concat(m.above.pts - m.pts, " pts behind ").concat(m.above.name, " for #").concat(m.rank - 1) : m.below ? "".concat(m.pts - m.below.pts, " pts ahead of ").concat(m.below.name) : "Top of the board."));
     var bars = el("div", "bars"),
       byD = {};
     (m.by || []).forEach(function (x) {
@@ -382,6 +383,21 @@ function openWeekReview() {
 var wirAsked = "";
 function maybeWeekReview() {
   if (!me || !crewSel) return;
+  var f = stats && stats.lastFace;
+  if (f && f.pending) {
+    if (f.ids.includes(me.id) && !f.done.includes(me.id) && !faceAsked && active === "home" && $("modal").hidden) {
+      faceAsked = true;
+      var go = el("button", "pill solid", "Play the face-off"),
+        later = el("button", "pill", "Later");
+      go.addEventListener("click", function () {
+        closeModal();
+        openFaceOff();
+      });
+      later.addEventListener("click", closeModal);
+      openModal([el("h2", null, "⚔️ It's a tie"), el("p", "sub", "".concat(f.names.join(" and "), " tied for the week. Race one Mini: fastest solve wins the week. Tap Start when you're ready, then the clock runs.")), go, later]);
+    }
+    return;
+  }
   var k = "bdd:wir:" + weekKey() + ":" + crewSel;
   if (store.get(k) || wirAsked === k) return;
   wirAsked = k;
@@ -1859,6 +1875,8 @@ function refreshStats() {
       s: st,
       c: crewSel
     });
+    var fs = store.get("bdd:facesend");
+    if (fs && st.lastFace && st.lastFace.week === fs.week && st.lastFace.pending) sendFaceOff(fs.sec, fs.checked);
     setTimeout(maybeWeekReview, 1500);
     renderLeague();
     if (active === "scores") renderScores();
@@ -1867,9 +1885,45 @@ function refreshStats() {
     statsAt = 0;
   });
 }
+var faceAsked = false;
+function openFaceOff() {
+  loadGame("midi").then(function () {
+    return playGame("face");
+  })["catch"](function () {
+    return toast("Couldn't load the face-off. Check your connection.", 2400);
+  });
+}
+function sendFaceOff(sec, checked) {
+  var f = stats && stats.lastFace;
+  if (!f || !me) return;
+  store.set("bdd:facesend", {
+    week: f.week,
+    sec: sec,
+    checked: checked
+  });
+  return API("sendFaceOff", me.id, KEY, f.week, sec, checked).then(function (st) {
+    store.del("bdd:facesend");
+    stats = st;
+    store.set("bdd:stats", {
+      k: KEY,
+      s: st,
+      c: crewSel
+    });
+    renderLeague();
+    var g = st.lastFace;
+    toast(!g || !g.pending ? "\uD83C\uDFC6 ".concat(st.lastChamp ? st.lastChamp.name : "Someone", " wins the week!") : "Time's in. Waiting on ".concat(g.ids.filter(function (id) {
+      return !g.done.includes(id);
+    }).map(function (id) {
+      return g.names[g.ids.indexOf(id)];
+    }).join(" & "), "."), 3000);
+  })["catch"](function (e) {
+    return toast("Couldn't send your time yet. It'll retry: " + errMsg(e), 3000);
+  });
+}
 function bannerText() {
   if (!stats) return "";
   var d = now.getDay();
+  if (stats.lastFace && stats.lastFace.pending) return "\u2694\uFE0F Face-off: ".concat(stats.lastFace.names.join(" vs "));
   if (stats.lastChamp && (d === 1 || d === 2)) return "\uD83C\uDFC6 ".concat(stats.lastChamp.name, " won last week");
   if (stats.crown.length) return "\uD83D\uDC51 ".concat(stats.crown.map(function (c) {
     return c.name;
@@ -1985,11 +2039,24 @@ function renderLeague() {
   renderAwards();
   var lc = $("league-champ");
   lc.innerHTML = "";
-  if (!stats.lastChamp) lc.textContent = "Weekly champ is crowned every Sunday night.";else {
+  var f = stats.lastFace;
+  if (f && f.pending) {
+    var wait = f.ids.filter(function (id) {
+      return !f.done.includes(id);
+    }).map(function (id) {
+      return f.names[f.ids.indexOf(id)];
+    });
+    lc.append("\u2694\uFE0F Last week ended in a tie: ".concat(f.names.join(" vs "), ". A face-off on one Mini decides the champ. "));
+    if (me && f.ids.includes(me.id) && !f.done.includes(me.id)) {
+      var b = el("button", "pill solid", "Play the face-off");
+      b.addEventListener("click", openFaceOff);
+      lc.append(b);
+    } else lc.append("Waiting on ".concat(wait.join(" & "), "."));
+  } else if (!stats.lastChamp) lc.textContent = "Weekly champ is crowned every Sunday night.";else {
     lc.append("\uD83C\uDFC6 Last week's champ: ".concat(stats.lastChamp.name, " with "));
     var pb = el(stats.lastChamp.by ? "button" : "span", null, "".concat(stats.lastChamp.pts, " pts"));
     lc.append(pb);
-    if (stats.lastChamp.tb) lc.append(" \xB7 won the tiebreak, ".concat(stats.lastChamp.tb));
+    if (stats.lastChamp.tb) lc.append(" \xB7 ".concat(stats.lastChamp.tb));
     if (stats.lastChamp.by) {
       var p = stats.weekStart.split("-").map(Number),
         w = new Date(p[0], p[1] - 1, p[2] - 7),

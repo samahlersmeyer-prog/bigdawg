@@ -1,3 +1,7 @@
+function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
 function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
@@ -306,478 +310,565 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
     "a": ["Tolkien brutes", "Tiptoe", "Split with a big knife", "Wrath", "Sanctuary bench", "Required", "Kind deed", "Sign of things to come"],
     "d": ["Single", "Grim ___", "Gave in", "Slant, like stats", "Shirt arm", "Coffee add-in", "Facts, for short", "Put on, like a coat"]
   }];
-  var N = 7;
-  var dayN = function dayN() {
-    var _KEY$split$map = KEY.split("-").map(Number),
-      _KEY$split$map2 = _slicedToArray(_KEY$split$map, 3),
-      y = _KEY$split$map2[0],
-      m = _KEY$split$map2[1],
-      d = _KEY$split$map2[2];
-    return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 10, 4)) / 864e5);
-  };
-  var pIdx = function pIdx() {
-    return (dayN() % PUZ.length + PUZ.length) % PUZ.length;
-  };
-  var rk = function rk() {
-    return "bdd:den:midi:" + KEY + ":" + (me ? me.id : "");
-  };
-  var rr = function rr(c, x, y, w, h, r) {
-    c.beginPath();
-    if (c.roundRect) c.roundRect(x, y, w, h, r);else c.rect(x, y, w, h);
-  };
-  var mmss = function mmss(t) {
-    return "".concat(Math.floor(t / 60), ":").concat(String(Math.floor(t % 60)).padStart(2, "0"));
-  };
-  var KB = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM<"];
-  var scoreOf = function scoreOf(s) {
-    return Math.max(100, 700 + Math.round(300 * Math.max(0, 1 - s.el / 900)) - (s.checked ? 150 : 0));
-  };
-  function words(p) {
-    var blk = function blk(i) {
-        return p.g[i] === "#";
-      },
-      W = [],
-      num = {};
-    var n = 0;
-    for (var i = 0; i < N * N; i++) {
-      if (blk(i)) continue;
-      var r = Math.floor(i / N),
-        c = i % N;
-      var ac = (c === 0 || blk(i - 1)) && c + 2 < N && !blk(i + 1) && !blk(i + 2);
-      var dn = (r === 0 || blk(i - N)) && r + 2 < N && !blk(i + N) && !blk(i + 2 * N);
-      if (ac || dn) num[i] = ++n;
-      if (ac) {
-        var cells = [];
-        for (var k = c; k < N && !blk(r * N + k); k++) cells.push(r * N + k);
-        W.push({
-          dir: 0,
-          cells: cells,
-          n: n
-        });
-      }
-      if (dn) {
-        var _cells = [];
-        for (var _k = r; _k < N && !blk(_k * N + c); _k++) _cells.push(_k * N + c);
-        W.push({
-          dir: 1,
-          cells: _cells,
-          n: n
-        });
-      }
-    }
-    var a = 0,
-      d = 0;
-    W.forEach(function (w) {
-      w.clue = w.dir ? p.d[d++] : p.a[a++];
-    });
-    return {
-      W: W,
-      num: num
+  function make(N, cfg) {
+    var dayN = function dayN() {
+      var _KEY$split$map = KEY.split("-").map(Number),
+        _KEY$split$map2 = _slicedToArray(_KEY$split$map, 3),
+        y = _KEY$split$map2[0],
+        m = _KEY$split$map2[1],
+        d = _KEY$split$map2[2];
+      return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 10, 4)) / 864e5);
     };
-  }
-  defGame({
-    key: "midi",
-    name: "The Midi",
-    icon: "📰",
-    max: 1000,
-    cat: "den",
-    puzzle: true,
-    blurb: "Daily: a 7×7 crossword.",
-    how: "A 7×7 crossword, a step up from the Mini. Tap a square to pick it; tap it again to switch between Across and Down. The clue shows above the keyboard; tap the arrows on either side to jump between clues. Type to fill in. Check marks any wrong squares red, but it costs 150 points, so only if you're stuck. One puzzle a day, the same for everyone. Score: 700 for solving plus up to 300 for speed (it fades over 15 minutes).",
-    reset: function reset(G) {
-      var p = PUZ[pIdx()],
-        _words = words(p),
-        W = _words.W,
-        num = _words.num,
-        s = G.s = {
-          p: p,
-          W: W,
-          num: num,
-          cur: 0,
-          dir: 0,
-          msg: "",
-          msgT: 0,
-          btns: [],
-          postT: 0,
-          wrong: []
-        };
-      var r = store.get(rk());
-      if (r && r.fill) Object.assign(s, {
-        fill: r.fill,
-        el: r.el || 0,
-        done: r.done,
-        posted: r.posted,
-        checked: r.checked
-      });else Object.assign(s, {
-        fill: Array(N * N).fill(""),
-        el: 0,
-        done: false,
-        checked: false
-      });
-      s.cur = W[0].cells.find(function (i) {
-        return !s.fill[i];
-      });
-      if (s.cur === undefined) s.cur = W[0].cells[0];
-    },
-    persist: function persist(G) {
-      var s = G.s;
-      store.set(rk(), {
-        fill: s.fill,
-        el: s.el,
-        done: s.done,
-        posted: s.posted,
-        checked: s.checked,
-        score: s.done ? scoreOf(s) : 0
-      });
-    },
-    word: function word(s, i, dir) {
-      return s.W.find(function (w) {
-        return w.dir === dir && w.cells.includes(i);
-      });
-    },
-    curWord: function curWord(s) {
-      return this.word(s, s.cur, s.dir) || this.word(s, s.cur, 1 - s.dir);
-    },
-    info: function info(G) {
-      var s = G.s,
-        sc = scoreOf(s);
-      return {
-        score: sc,
-        title: s.checked ? "Solved!" : "Solved it clean! 🐶",
-        sub: "The Midi in ".concat(mmss(s.el)).concat(s.checked ? " (used Check)" : "", ". ").concat(sc, " pts."),
-        share: "The Midi #".concat(dayN() + 1, " \u23F1\uFE0F ").concat(mmss(s.el)).concat(s.checked ? " ✔️" : "")
-      };
-    },
-    jump: function jump(G, step) {
-      var s = G.s,
-        w = this.curWord(s),
-        k = s.W.indexOf(w),
-        nw = s.W[(k + step + s.W.length) % s.W.length];
-      s.dir = nw.dir;
-      s.cur = nw.cells.find(function (i) {
-        return !s.fill[i];
-      });
-      if (s.cur === undefined) s.cur = nw.cells[0];
-    },
-    advance: function advance(G) {
-      var s = G.s,
-        w = this.curWord(s),
-        at = w.cells.indexOf(s.cur);
-      var nxt = w.cells.slice(at + 1).find(function (i) {
-        return !s.fill[i];
-      });
-      if (nxt !== undefined) {
-        s.cur = nxt;
-        return;
+    var pIdx = function pIdx() {
+      return (dayN() % PUZ.length + PUZ.length) % PUZ.length;
+    };
+    var rk = cfg.rk || function () {
+      return "bdd:den:midi:" + KEY + ":" + (me ? me.id : "");
+    };
+    var rr = function rr(c, x, y, w, h, r) {
+      c.beginPath();
+      if (c.roundRect) c.roundRect(x, y, w, h, r);else c.rect(x, y, w, h);
+    };
+    var mmss = function mmss(t) {
+      return "".concat(Math.floor(t / 60), ":").concat(String(Math.floor(t % 60)).padStart(2, "0"));
+    };
+    var KB = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM<"];
+    var scoreOf = function scoreOf(s) {
+      return Math.max(100, 700 + Math.round(300 * Math.max(0, 1 - s.el / 900)) - (s.checked ? 150 : 0));
+    };
+    function words(p) {
+      var blk = function blk(i) {
+          return p.g[i] === "#";
+        },
+        W = [],
+        num = {};
+      var n = 0;
+      for (var i = 0; i < N * N; i++) {
+        if (blk(i)) continue;
+        var r = Math.floor(i / N),
+          c = i % N;
+        var ac = (c === 0 || blk(i - 1)) && c + 2 < N && !blk(i + 1) && !blk(i + 2);
+        var dn = (r === 0 || blk(i - N)) && r + 2 < N && !blk(i + N) && !blk(i + 2 * N);
+        if (ac || dn) num[i] = ++n;
+        if (ac) {
+          var cells = [];
+          for (var k = c; k < N && !blk(r * N + k); k++) cells.push(r * N + k);
+          W.push({
+            dir: 0,
+            cells: cells,
+            n: n
+          });
+        }
+        if (dn) {
+          var _cells = [];
+          for (var _k = r; _k < N && !blk(_k * N + c); _k++) _cells.push(_k * N + c);
+          W.push({
+            dir: 1,
+            cells: _cells,
+            n: n
+          });
+        }
       }
-      if (w.cells.every(function (i) {
-        return s.fill[i];
-      })) {
-        for (var d = 1; d <= s.W.length; d++) {
-          var nw = s.W[(s.W.indexOf(w) + d) % s.W.length],
-            b = nw.cells.find(function (i) {
-              return !s.fill[i];
-            });
-          if (b !== undefined) {
-            s.dir = nw.dir;
-            s.cur = b;
-            return;
-          }
+      var a = 0,
+        d = 0;
+      W.forEach(function (w) {
+        w.clue = w.dir ? p.d[d++] : p.a[a++];
+      });
+      return {
+        W: W,
+        num: num
+      };
+    }
+    defGame(Object.assign({
+      key: "midi",
+      name: "The Midi",
+      icon: "📰",
+      max: 1000,
+      cat: "den",
+      puzzle: true,
+      blurb: "Daily: a 7×7 crossword.",
+      how: "A 7×7 crossword, a step up from the Mini. Tap a square to pick it; tap it again to switch between Across and Down. The clue shows above the keyboard; tap the arrows on either side to jump between clues. Type to fill in. Check marks any wrong squares red, but it costs 150 points, so only if you're stuck. One puzzle a day, the same for everyone. Score: 700 for solving plus up to 300 for speed (it fades over 15 minutes).",
+      reset: function reset(G) {
+        var p = cfg.puz ? cfg.puz() : PUZ[pIdx()],
+          _words = words(p),
+          W = _words.W,
+          num = _words.num,
+          s = G.s = {
+            p: p,
+            W: W,
+            num: num,
+            cur: 0,
+            dir: 0,
+            msg: "",
+            msgT: 0,
+            btns: [],
+            postT: 0,
+            wrong: []
+          };
+        var r = store.get(rk());
+        if (r && r.fill) Object.assign(s, {
+          fill: r.fill,
+          el: r.el || 0,
+          done: r.done,
+          posted: r.posted,
+          checked: r.checked,
+          st: r.st
+        });else Object.assign(s, {
+          fill: Array(N * N).fill(""),
+          el: 0,
+          done: false,
+          checked: false
+        });
+        s.cur = W[0].cells.find(function (i) {
+          return !s.fill[i];
+        });
+        if (s.cur === undefined) s.cur = W[0].cells[0];
+      },
+      persist: function persist(G) {
+        var s = G.s;
+        store.set(rk(), {
+          fill: s.fill,
+          el: s.el,
+          done: s.done,
+          posted: s.posted,
+          checked: s.checked,
+          st: s.st,
+          score: s.done ? scoreOf(s) : 0
+        });
+      },
+      word: function word(s, i, dir) {
+        return s.W.find(function (w) {
+          return w.dir === dir && w.cells.includes(i);
+        });
+      },
+      curWord: function curWord(s) {
+        return this.word(s, s.cur, s.dir) || this.word(s, s.cur, 1 - s.dir);
+      },
+      info: function info(G) {
+        var s = G.s,
+          sc = scoreOf(s);
+        return {
+          score: sc,
+          title: s.checked ? "Solved!" : "Solved it clean! 🐶",
+          sub: "The Midi in ".concat(mmss(s.el)).concat(s.checked ? " (used Check)" : "", ". ").concat(sc, " pts."),
+          share: "The Midi #".concat(dayN() + 1, " \u23F1\uFE0F ").concat(mmss(s.el)).concat(s.checked ? " ✔️" : "")
+        };
+      },
+      jump: function jump(G, step) {
+        var s = G.s,
+          w = this.curWord(s),
+          k = s.W.indexOf(w),
+          nw = s.W[(k + step + s.W.length) % s.W.length];
+        s.dir = nw.dir;
+        s.cur = nw.cells.find(function (i) {
+          return !s.fill[i];
+        });
+        if (s.cur === undefined) s.cur = nw.cells[0];
+      },
+      advance: function advance(G) {
+        var s = G.s,
+          w = this.curWord(s),
+          at = w.cells.indexOf(s.cur);
+        var nxt = w.cells.slice(at + 1).find(function (i) {
+          return !s.fill[i];
+        });
+        if (nxt !== undefined) {
+          s.cur = nxt;
+          return;
         }
-      } else if (at < w.cells.length - 1) s.cur = w.cells[at + 1];
-    },
-    press: function press(G, k) {
-      var s = G.s;
-      if (s.done) return;
-      if (k === "<") {
-        if (s.fill[s.cur]) s.fill[s.cur] = "";else {
-          var w = this.curWord(s),
-            at = w.cells.indexOf(s.cur);
-          if (at > 0) {
-            s.cur = w.cells[at - 1];
-            s.fill[s.cur] = "";
+        if (w.cells.every(function (i) {
+          return s.fill[i];
+        })) {
+          for (var d = 1; d <= s.W.length; d++) {
+            var nw = s.W[(s.W.indexOf(w) + d) % s.W.length],
+              b = nw.cells.find(function (i) {
+                return !s.fill[i];
+              });
+            if (b !== undefined) {
+              s.dir = nw.dir;
+              s.cur = b;
+              return;
+            }
           }
+        } else if (at < w.cells.length - 1) s.cur = w.cells[at + 1];
+      },
+      press: function press(G, k) {
+        var s = G.s;
+        if (s.done) return;
+        if (k === "<") {
+          if (s.fill[s.cur]) s.fill[s.cur] = "";else {
+            var w = this.curWord(s),
+              at = w.cells.indexOf(s.cur);
+            if (at > 0) {
+              s.cur = w.cells[at - 1];
+              s.fill[s.cur] = "";
+            }
+          }
+          s.wrong = s.wrong.filter(function (i) {
+            return i !== s.cur;
+          });
+          return this.persist(G);
         }
+        s.fill[s.cur] = k;
         s.wrong = s.wrong.filter(function (i) {
           return i !== s.cur;
         });
-        return this.persist(G);
-      }
-      s.fill[s.cur] = k;
-      s.wrong = s.wrong.filter(function (i) {
-        return i !== s.cur;
-      });
-      if (s.fill.every(function (f, i) {
-        return s.p.g[i] === "#" || f;
-      })) {
         if (s.fill.every(function (f, i) {
-          return s.p.g[i] === "#" || f === s.p.g[i];
+          return s.p.g[i] === "#" || f;
         })) {
-          s.done = true;
-          s.postT = 1.2;
-          s.msg = "Solved!";
-          s.msgT = 1.5;
-          G.sfx("win");
-          this.persist(G);
-          return;
+          if (s.fill.every(function (f, i) {
+            return s.p.g[i] === "#" || f === s.p.g[i];
+          })) {
+            s.done = true;
+            s.postT = 1.2;
+            s.msg = "Solved!";
+            s.msgT = 1.5;
+            G.sfx("win");
+            this.persist(G);
+            return;
+          }
+          s.msg = "Not quite. Something's off.";
+          s.msgT = 1.8;
+          G.buzz();
         }
-        s.msg = "Not quite. Something's off.";
+        this.advance(G);
+        this.persist(G);
+      },
+      check: function check(G) {
+        var s = G.s;
+        if (s.done) return;
+        s.checked = true;
+        s.wrong = s.fill.map(function (f, i) {
+          return f && f !== s.p.g[i] ? i : -1;
+        }).filter(function (i) {
+          return i >= 0;
+        });
+        s.msg = s.wrong.length ? "".concat(s.wrong.length, " square").concat(s.wrong.length === 1 ? " is" : "s are", " wrong") : "Everything so far is right";
         s.msgT = 1.8;
-        G.buzz();
-      }
-      this.advance(G);
-      this.persist(G);
-    },
-    check: function check(G) {
-      var s = G.s;
-      if (s.done) return;
-      s.checked = true;
-      s.wrong = s.fill.map(function (f, i) {
-        return f && f !== s.p.g[i] ? i : -1;
-      }).filter(function (i) {
-        return i >= 0;
-      });
-      s.msg = s.wrong.length ? "".concat(s.wrong.length, " square").concat(s.wrong.length === 1 ? " is" : "s are", " wrong") : "Everything so far is right";
-      s.msgT = 1.8;
-      this.persist(G);
-    },
-    update: function update(G, dt) {
-      var s = G.s;
-      if (!s.done) {
-        s.el += dt;
-        s.ck = (s.ck || 0) + dt;
-        if (s.ck > 2) {
-          s.ck = 0;
-          this.persist(G);
-        }
-      }
-      if (s.msgT > 0) s.msgT -= dt;
-      if (s.done && !s.posted && s.postT > 0) {
-        s.postT -= dt;
-        if (s.postT <= 0) {
-          s.posted = true;
-          this.persist(G);
-          G.post(scoreOf(s), this.info(G));
-        }
-      }
-    },
-    draw: function draw(G, c) {
-      var s = G.s,
-        dk = G.dark(),
-        ink = dk ? "#fff" : "#121213",
-        W = G.W,
-        H = G.H;
-      s.btns = [];
-      c.fillStyle = dk ? "#121213" : "#fff";
-      c.fillRect(0, 0, W, H);
-      var kbH = s.done ? 0 : Math.min(176, H * 0.27),
-        clueH = 54,
-        barH = 34;
-      var size = Math.min(W - 24, H - kbH - clueH - barH - 24),
-        cs = size / N,
-        gx = (W - size) / 2,
-        gy = barH + 4;
-      c.fillStyle = ink;
-      c.font = "600 15px ".concat(G.UI);
-      c.textAlign = "left";
-      c.textBaseline = "middle";
-      c.fillText("⏱ " + mmss(s.el), 14, barH / 2 + 2);
-      if (!s.done) s.btns.push(Object.assign(G.pill(c, W - 96, 4, 84, barH - 6, "Check"), {
-        k: "chk"
-      }));
-      var w = s.done ? null : this.curWord(s);
-      for (var i = 0; i < N * N; i++) {
-        var r = Math.floor(i / N),
-          col = i % N,
-          x = gx + col * cs,
-          y = gy + r * cs;
-        if (s.p.g[i] === "#") {
-          c.fillStyle = dk ? "#000" : "#121213";
-          c.fillRect(x, y, cs, cs);
-          continue;
-        }
-        c.fillStyle = i === s.cur && !s.done ? "#ffda00" : w && w.cells.includes(i) ? dk ? "#2e4a6b" : "#a7d8ff" : dk ? "#1e1e20" : "#fff";
-        c.fillRect(x, y, cs, cs);
-        if (s.num[i]) {
-          c.fillStyle = i === s.cur && !s.done ? "#121213" : ink;
-          c.font = "500 ".concat(Math.round(cs * 0.26), "px ").concat(G.UI);
-          c.textAlign = "left";
-          c.textBaseline = "top";
-          c.fillText(s.num[i], x + 2.5, y + 2);
-        }
-        if (s.fill[i]) {
-          c.fillStyle = s.wrong.includes(i) ? "#e0312b" : s.done ? "#2b6cb0" : i === s.cur ? "#121213" : ink;
-          c.font = "600 ".concat(Math.round(cs * 0.58), "px ").concat(G.UI);
-          c.textAlign = "center";
-          c.textBaseline = "middle";
-          c.fillText(s.fill[i], x + cs / 2, y + cs * 0.58);
-          if (s.wrong.includes(i)) {
-            c.strokeStyle = "#e0312b";
-            c.lineWidth = 1.5;
-            c.beginPath();
-            c.moveTo(x + 3, y + cs - 3);
-            c.lineTo(x + cs - 3, y + 3);
-            c.stroke();
+        this.persist(G);
+      },
+      update: function update(G, dt) {
+        var _this = this;
+        var s = G.s;
+        if (cfg.race && !s.st) return;
+        if (!s.done) {
+          s.el = cfg.race ? (Date.now() - s.st) / 1000 : s.el + dt;
+          s.ck = (s.ck || 0) + dt;
+          if (s.ck > 2) {
+            s.ck = 0;
+            this.persist(G);
           }
         }
-        s.btns.push({
-          x: x,
-          y: y,
-          w: cs,
-          h: cs,
-          cell: i
-        });
-      }
-      c.strokeStyle = dk ? "#555" : "#121213";
-      c.lineWidth = 1;
-      for (var k = 0; k <= N; k++) {
-        c.beginPath();
-        c.moveTo(gx + k * cs, gy);
-        c.lineTo(gx + k * cs, gy + size);
-        c.stroke();
-        c.beginPath();
-        c.moveTo(gx, gy + k * cs);
-        c.lineTo(gx + size, gy + k * cs);
-        c.stroke();
-      }
-      c.lineWidth = 2;
-      c.strokeRect(gx, gy, size, size);
-      var cy = s.done ? gy + size + 10 : Math.max(gy + size + 10, H - kbH - clueH + 2);
-      if (!s.done) {
-        c.fillStyle = dk ? "#2e4a6b" : "#dbeefe";
-        rr(c, 12, cy, W - 24, clueH - 6, 8);
-        c.fill();
-        c.fillStyle = ink;
-        c.font = "700 22px ".concat(G.UI);
-        c.textAlign = "center";
-        c.textBaseline = "middle";
-        c.fillText("‹", 30, cy + (clueH - 6) / 2);
-        c.fillText("›", W - 30, cy + (clueH - 6) / 2);
-        s.btns.push({
-          x: 12,
-          y: cy,
-          w: 40,
-          h: clueH - 6,
-          k: "prev"
-        }, {
-          x: W - 52,
-          y: cy,
-          w: 40,
-          h: clueH - 6,
-          k: "next"
-        });
-        var lab = "".concat(w.n).concat(w.dir ? "D" : "A", "  ").concat(w.clue);
-        var sz = 16;
-        for (; sz > 11; sz--) {
-          c.font = "600 ".concat(sz, "px ").concat(G.UI);
-          if (c.measureText(lab).width < W - 110) break;
+        if (s.msgT > 0) s.msgT -= dt;
+        if (s.done && !s.posted && s.postT > 0) {
+          s.postT -= dt;
+          if (s.postT <= 0) {
+            s.posted = true;
+            this.persist(G);
+            (cfg.post || function (G, s) {
+              return G.post(scoreOf(s), _this.info(G));
+            })(G, s);
+          }
         }
-        c.fillText(lab, W / 2, cy + (clueH - 6) / 2, W - 110);
-        s.btns.push({
-          x: 52,
-          y: cy,
-          w: W - 104,
-          h: clueH - 6,
-          k: "flip"
-        });
-        var ky = H - kbH,
-          kh = (kbH - 12) / 3 - 6,
-          kw = (W - 12) / 10 - 5;
-        KB.forEach(function (row, r) {
-          var keys = row.split(""),
-            wide = function wide(k) {
-              return k === "<" ? kw * 1.5 + 2.5 : kw;
-            };
-          var tw = keys.reduce(function (a, k) {
-            return a + wide(k) + 5;
-          }, -5);
-          var x = (W - tw) / 2;
-          keys.forEach(function (k) {
-            var ww = wide(k),
-              yy = ky + 4 + r * (kh + 6);
-            rr(c, x, yy, ww, kh, 5);
-            c.fillStyle = dk ? "#818384" : "#d3d6da";
-            c.fill();
-            c.fillStyle = ink;
-            c.font = "700 16px ".concat(G.UI);
-            c.textAlign = "center";
-            c.textBaseline = "middle";
-            c.fillText(k === "<" ? "⌫" : k, x + ww / 2, yy + kh / 2 + 1);
-            s.btns.push({
-              x: x,
-              y: yy,
-              w: ww,
-              h: kh,
-              key: k
-            });
-            x += ww + 5;
-          });
-        });
-      } else if (s.posted) {
-        var bw = Math.min(240, W - 60);
-        s.btns.push(Object.assign(G.pill(c, W / 2 - bw / 2, cy + 6, bw, 48, "See results", true), {
-          k: "res"
-        }));
-      }
-      if (s.msgT > 0 && s.msg) {
-        c.save();
-        c.globalAlpha = Math.min(1, s.msgT * 2);
-        c.font = "600 15px ".concat(G.UI);
-        var mw = c.measureText(s.msg).width + 30;
-        c.fillStyle = ink;
-        rr(c, W / 2 - mw / 2, gy + size / 2 - 19, mw, 38, 6);
-        c.fill();
+      },
+      draw: function draw(G, c) {
+        var s = G.s,
+          dk = G.dark(),
+          ink = dk ? "#fff" : "#121213",
+          W = G.W,
+          H = G.H;
+        s.btns = [];
         c.fillStyle = dk ? "#121213" : "#fff";
-        c.textAlign = "center";
-        c.fillText(s.msg, W / 2, gy + size / 2 + 1);
-        c.restore();
-      }
-    },
-    tap: function tap(G, x, y) {
-      var s = G.s,
-        b = s.btns.find(function (b) {
-          return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
-        });
-      if (!b) return;
-      if (b.k === "res") return G.results(this.info(G));
-      if (s.done) return;
-      if (b.cell !== undefined) {
-        if (b.cell === s.cur) {
-          if (this.word(s, s.cur, 1 - s.dir)) s.dir = 1 - s.dir;
-        } else {
-          s.cur = b.cell;
-          if (!this.word(s, s.cur, s.dir)) s.dir = 1 - s.dir;
-        }
-        return;
-      }
-      if (b.key) return this.press(G, b.key);
-      if (b.k === "chk") return this.check(G);
-      if (b.k === "prev") return this.jump(G, -1);
-      if (b.k === "next") return this.jump(G, 1);
-      if (b.k === "flip" && this.word(s, s.cur, 1 - s.dir)) s.dir = 1 - s.dir;
-    },
-    onKey: function onKey(G, k, d) {
-      if (!d) return;
-      var s = G.s;
-      if (s.done) return;
-      if (k === "Backspace") return this.press(G, "<");
-      if (/^[a-z]$/i.test(k)) return this.press(G, k.toUpperCase());
-      if (k === "Enter" || k === "Tab") return this.jump(G, 1);
-      var mv = {
-        ArrowLeft: [0, -1],
-        ArrowRight: [0, 1],
-        ArrowUp: [1, -N],
-        ArrowDown: [1, N]
-      }[k];
-      if (mv) {
-        if (s.dir !== mv[0] && this.word(s, s.cur, mv[0])) {
-          s.dir = mv[0];
+        c.fillRect(0, 0, W, H);
+        if (cfg.race && !s.st) {
+          c.fillStyle = ink;
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.font = "700 24px ".concat(G.UI);
+          c.fillText("⚔️ Face-off", W / 2, H * 0.28);
+          c.font = "500 15px ".concat(G.UI);
+          cfg.intro().forEach(function (t, i) {
+            return c.fillText(t, W / 2, H * 0.28 + 40 + i * 24, W - 40);
+          });
+          var bw = Math.min(240, W - 60);
+          s.btns.push(Object.assign(G.pill(c, W / 2 - bw / 2, H * 0.28 + 60 + cfg.intro().length * 24, bw, 50, "Start the clock", true), {
+            k: "go"
+          }));
           return;
         }
-        var i = s.cur + mv[1];
-        while (i >= 0 && i < N * N && s.p.g[i] === "#" && (mv[0] || Math.floor(i / N) === Math.floor(s.cur / N))) i += mv[1];
-        if (i >= 0 && i < N * N && s.p.g[i] !== "#" && (mv[0] || Math.floor(i / N) === Math.floor(s.cur / N))) s.cur = i;
+        var kbH = s.done ? 0 : Math.min(176, H * 0.27),
+          clueH = 54,
+          barH = 34;
+        var size = Math.min(W - 24, H - kbH - clueH - barH - 24),
+          cs = size / N,
+          gx = (W - size) / 2,
+          gy = barH + 4;
+        c.fillStyle = ink;
+        c.font = "600 15px ".concat(G.UI);
+        c.textAlign = "left";
+        c.textBaseline = "middle";
+        c.fillText("⏱ " + mmss(s.el), 14, barH / 2 + 2);
+        if (!s.done) s.btns.push(Object.assign(G.pill(c, W - 96, 4, 84, barH - 6, "Check"), {
+          k: "chk"
+        }));
+        var w = s.done ? null : this.curWord(s);
+        for (var i = 0; i < N * N; i++) {
+          var r = Math.floor(i / N),
+            col = i % N,
+            x = gx + col * cs,
+            y = gy + r * cs;
+          if (s.p.g[i] === "#") {
+            c.fillStyle = dk ? "#000" : "#121213";
+            c.fillRect(x, y, cs, cs);
+            continue;
+          }
+          c.fillStyle = i === s.cur && !s.done ? "#ffda00" : w && w.cells.includes(i) ? dk ? "#2e4a6b" : "#a7d8ff" : dk ? "#1e1e20" : "#fff";
+          c.fillRect(x, y, cs, cs);
+          if (s.num[i]) {
+            c.fillStyle = i === s.cur && !s.done ? "#121213" : ink;
+            c.font = "500 ".concat(Math.round(cs * 0.26), "px ").concat(G.UI);
+            c.textAlign = "left";
+            c.textBaseline = "top";
+            c.fillText(s.num[i], x + 2.5, y + 2);
+          }
+          if (s.fill[i]) {
+            c.fillStyle = s.wrong.includes(i) ? "#e0312b" : s.done ? "#2b6cb0" : i === s.cur ? "#121213" : ink;
+            c.font = "600 ".concat(Math.round(cs * 0.58), "px ").concat(G.UI);
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            c.fillText(s.fill[i], x + cs / 2, y + cs * 0.58);
+            if (s.wrong.includes(i)) {
+              c.strokeStyle = "#e0312b";
+              c.lineWidth = 1.5;
+              c.beginPath();
+              c.moveTo(x + 3, y + cs - 3);
+              c.lineTo(x + cs - 3, y + 3);
+              c.stroke();
+            }
+          }
+          s.btns.push({
+            x: x,
+            y: y,
+            w: cs,
+            h: cs,
+            cell: i
+          });
+        }
+        c.strokeStyle = dk ? "#555" : "#121213";
+        c.lineWidth = 1;
+        for (var k = 0; k <= N; k++) {
+          c.beginPath();
+          c.moveTo(gx + k * cs, gy);
+          c.lineTo(gx + k * cs, gy + size);
+          c.stroke();
+          c.beginPath();
+          c.moveTo(gx, gy + k * cs);
+          c.lineTo(gx + size, gy + k * cs);
+          c.stroke();
+        }
+        c.lineWidth = 2;
+        c.strokeRect(gx, gy, size, size);
+        var cy = s.done ? gy + size + 10 : Math.max(gy + size + 10, H - kbH - clueH + 2);
+        if (!s.done) {
+          c.fillStyle = dk ? "#2e4a6b" : "#dbeefe";
+          rr(c, 12, cy, W - 24, clueH - 6, 8);
+          c.fill();
+          c.fillStyle = ink;
+          c.font = "700 22px ".concat(G.UI);
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText("‹", 30, cy + (clueH - 6) / 2);
+          c.fillText("›", W - 30, cy + (clueH - 6) / 2);
+          s.btns.push({
+            x: 12,
+            y: cy,
+            w: 40,
+            h: clueH - 6,
+            k: "prev"
+          }, {
+            x: W - 52,
+            y: cy,
+            w: 40,
+            h: clueH - 6,
+            k: "next"
+          });
+          var lab = "".concat(w.n).concat(w.dir ? "D" : "A", "  ").concat(w.clue);
+          var sz = 16;
+          for (; sz > 11; sz--) {
+            c.font = "600 ".concat(sz, "px ").concat(G.UI);
+            if (c.measureText(lab).width < W - 110) break;
+          }
+          c.fillText(lab, W / 2, cy + (clueH - 6) / 2, W - 110);
+          s.btns.push({
+            x: 52,
+            y: cy,
+            w: W - 104,
+            h: clueH - 6,
+            k: "flip"
+          });
+          var ky = H - kbH,
+            kh = (kbH - 12) / 3 - 6,
+            kw = (W - 12) / 10 - 5;
+          KB.forEach(function (row, r) {
+            var keys = row.split(""),
+              wide = function wide(k) {
+                return k === "<" ? kw * 1.5 + 2.5 : kw;
+              };
+            var tw = keys.reduce(function (a, k) {
+              return a + wide(k) + 5;
+            }, -5);
+            var x = (W - tw) / 2;
+            keys.forEach(function (k) {
+              var ww = wide(k),
+                yy = ky + 4 + r * (kh + 6);
+              rr(c, x, yy, ww, kh, 5);
+              c.fillStyle = dk ? "#818384" : "#d3d6da";
+              c.fill();
+              c.fillStyle = ink;
+              c.font = "700 16px ".concat(G.UI);
+              c.textAlign = "center";
+              c.textBaseline = "middle";
+              c.fillText(k === "<" ? "⌫" : k, x + ww / 2, yy + kh / 2 + 1);
+              s.btns.push({
+                x: x,
+                y: yy,
+                w: ww,
+                h: kh,
+                key: k
+              });
+              x += ww + 5;
+            });
+          });
+        } else if (s.posted) {
+          var _bw = Math.min(240, W - 60);
+          s.btns.push(Object.assign(G.pill(c, W / 2 - _bw / 2, cy + 6, _bw, 48, "See results", true), {
+            k: "res"
+          }));
+        }
+        if (s.msgT > 0 && s.msg) {
+          c.save();
+          c.globalAlpha = Math.min(1, s.msgT * 2);
+          c.font = "600 15px ".concat(G.UI);
+          var mw = c.measureText(s.msg).width + 30;
+          c.fillStyle = ink;
+          rr(c, W / 2 - mw / 2, gy + size / 2 - 19, mw, 38, 6);
+          c.fill();
+          c.fillStyle = dk ? "#121213" : "#fff";
+          c.textAlign = "center";
+          c.fillText(s.msg, W / 2, gy + size / 2 + 1);
+          c.restore();
+        }
+      },
+      tap: function tap(G, x, y) {
+        var s = G.s,
+          b = s.btns.find(function (b) {
+            return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+          });
+        if (!b) return;
+        if (b.k === "go") {
+          s.st = Date.now();
+          return this.persist(G);
+        }
+        if (b.k === "res") return cfg.res ? cfg.res(G) : G.results(this.info(G));
+        if (s.done) return;
+        if (b.cell !== undefined) {
+          if (b.cell === s.cur) {
+            if (this.word(s, s.cur, 1 - s.dir)) s.dir = 1 - s.dir;
+          } else {
+            s.cur = b.cell;
+            if (!this.word(s, s.cur, s.dir)) s.dir = 1 - s.dir;
+          }
+          return;
+        }
+        if (b.key) return this.press(G, b.key);
+        if (b.k === "chk") return this.check(G);
+        if (b.k === "prev") return this.jump(G, -1);
+        if (b.k === "next") return this.jump(G, 1);
+        if (b.k === "flip" && this.word(s, s.cur, 1 - s.dir)) s.dir = 1 - s.dir;
+      },
+      onKey: function onKey(G, k, d) {
+        if (!d) return;
+        var s = G.s;
+        if (s.done || cfg.race && !s.st) return;
+        if (k === "Backspace") return this.press(G, "<");
+        if (/^[a-z]$/i.test(k)) return this.press(G, k.toUpperCase());
+        if (k === "Enter" || k === "Tab") return this.jump(G, 1);
+        var mv = {
+          ArrowLeft: [0, -1],
+          ArrowRight: [0, 1],
+          ArrowUp: [1, -N],
+          ArrowDown: [1, N]
+        }[k];
+        if (mv) {
+          if (s.dir !== mv[0] && this.word(s, s.cur, mv[0])) {
+            s.dir = mv[0];
+            return;
+          }
+          var i = s.cur + mv[1];
+          while (i >= 0 && i < N * N && s.p.g[i] === "#" && (mv[0] || Math.floor(i / N) === Math.floor(s.cur / N))) i += mv[1];
+          if (i >= 0 && i < N * N && s.p.g[i] !== "#" && (mv[0] || Math.floor(i / N) === Math.floor(s.cur / N))) s.cur = i;
+        }
       }
+    }, cfg.def || {}));
+  }
+  make(7, {});
+  var face = function face() {
+    return typeof stats !== "undefined" && stats && stats.lastFace || null;
+  };
+  make(5, {
+    race: true,
+    rk: function rk() {
+      return "bdd:face:" + ((face() || {}).week || "") + ":" + (me ? me.id : "");
+    },
+    puz: function puz() {
+      var f = face(),
+        wk = f ? Math.round((Date.parse(f.week) - Date.UTC(2026, 9, 5)) / 6048e5) : 0,
+        m = MINIS[1 + (wk % 25 + 25) % 25];
+      var blk = {
+          A: [0, 24],
+          B: [4, 20],
+          C: [0, 4, 20, 24]
+        }[m.p],
+        g = Array(25).fill("#"),
+        d = [];
+      var _loop = function _loop(r) {
+        var row = _toConsumableArray(Array(5).keys()).map(function (c) {
+          return r * 5 + c;
+        }).filter(function (i) {
+          return !blk.includes(i);
+        });
+        row.forEach(function (i, j) {
+          return g[i] = m.a[r][j].toUpperCase();
+        });
+      };
+      for (var r = 0, k = 0; r < 5; r++) {
+        _loop(r);
+      }
+      for (var i = 0; i < 25; i++) if (g[i] !== "#" && (i < 5 || g[i - 5] === "#")) d.push(m.cd[i % 5]);
+      return {
+        g: g.join(""),
+        a: m.ca,
+        d: d
+      };
+    },
+    intro: function intro() {
+      var f = face();
+      return ["Last week ended in a tie" + (f ? ": " + f.names.join(" vs ") : "") + ".", "One Mini. Fastest solve wins the week.", "The clock keeps running if you leave.", "A Check adds 30 seconds."];
+    },
+    post: function post(G, s) {
+      return sendFaceOff(Math.max(1, Math.floor(s.el)), !!s.checked);
+    },
+    res: function res() {
+      return show("scores");
+    },
+    def: {
+      key: "face",
+      name: "Face-off",
+      icon: "⚔️",
+      cat: "scores",
+      blurb: "",
+      max: 0,
+      how: "Last week ended in a tie, so the tied players race the same Mini. Tap Start when you're ready: the clock runs on real time, even if you leave the app. Fastest solve wins the week; using Check adds 30 seconds. Dead-even times go to the tiebreak (most daily crowns that week)."
     }
   });
 })();

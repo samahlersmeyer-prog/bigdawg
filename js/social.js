@@ -101,11 +101,12 @@ function showWeekReview(r) {
   box.append(el("div", "kick", `Week in review · ${fmtD(r.start)}–${fmtD(r.end).replace(/^[A-Za-z]+ /, "")}${r.crew ? " · " + r.crew : ""}`));
   box.append(el("h2", null, m && m.rank === 1 ? "You won the week! 🏆" : `🏆 ${champ.name} won the week`));
   const pod = el("div", "pod");
-  [[1, "🥈", 70], [0, "🥇", 96], [2, "🥉", 54]].forEach(([k, md, h]) => { const x = r.podium[k], d = el("div"); if (x) { const bar = el("i", null, md); bar.style.height = h + "px"; const nm = el("span", null, x.name); d.append(nm, el("small", null, x.pts + " pts" + (k === 0 && x.tb ? " · tiebreak" : "")), bar); } pod.appendChild(d); });
+  [[1, "🥈", 70], [0, "🥇", 96], [2, "🥉", 54]].forEach(([k, md, h]) => { const x = r.podium[k], d = el("div"); if (x) { const bar = el("i", null, md); bar.style.height = h + "px"; const nm = el("span", null, x.name); d.append(nm, el("small", null, x.pts + " pts"), bar); } pod.appendChild(d); });
   box.append(pod);
+  if (champ.tb) box.append(el("p", "sub", `${champ.name} ${champ.tb}.`));
   if (m) {
     const yc = el("div", "card"); yc.append(el("span", "lbl", "Your week"));
-    yc.append(el("b", "big", `#${m.rank} of ${r.players} · ${m.pts} pts`), el("span", null, m.above && m.above.pts === m.pts ? `Tied with ${m.above.name} on points, lost the tiebreak` : m.above ? `${m.above.pts - m.pts} pts behind ${m.above.name} for #${m.rank - 1}` : m.below ? `${m.pts - m.below.pts} pts ahead of ${m.below.name}` : "Top of the board."));
+    yc.append(el("b", "big", `#${m.rank} of ${r.players} · ${m.pts} pts`), el("span", null, m.above && m.above.pts === m.pts ? `Tied with ${m.above.name} on points, lost the ${r.face ? "face-off" : "tiebreak"}` : m.above ? `${m.above.pts - m.pts} pts behind ${m.above.name} for #${m.rank - 1}` : m.below ? `${m.pts - m.below.pts} pts ahead of ${m.below.name}` : "Top of the board."));
     const bars = el("div", "bars"), byD = {}; (m.by || []).forEach(x => byD[x.d] = x);
     const p = r.start.split("-").map(Number);
     ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach((dn, i) => { const dt = new Date(p[0], p[1] - 1, p[2] + i), dk = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`, x = byD[dk], v = x ? x.p : 0;
@@ -129,6 +130,15 @@ function openWeekReview() { if (!me) return; API("getWeekReview", me.id, KEY).th
 let wirAsked = "";
 function maybeWeekReview() {
   if (!me || !crewSel) return;
+  const f = stats && stats.lastFace;
+  if (f && f.pending) { // no week review until the face-off is settled; invite the tied players once a session
+    if (f.ids.includes(me.id) && !f.done.includes(me.id) && !faceAsked && active === "home" && $("modal").hidden) {
+      faceAsked = true; const go = el("button", "pill solid", "Play the face-off"), later = el("button", "pill", "Later");
+      go.addEventListener("click", () => { closeModal(); openFaceOff(); }); later.addEventListener("click", closeModal);
+      openModal([el("h2", null, "⚔️ It's a tie"), el("p", "sub", `${f.names.join(" and ")} tied for the week. Race one Mini: fastest solve wins the week. Tap Start when you're ready, then the clock runs.`), go, later]);
+    }
+    return;
+  }
   const k = "bdd:wir:" + weekKey() + ":" + crewSel; if (store.get(k) || wirAsked === k) return; wirAsked = k;
   API("getWeekReview", me.id, KEY).then(r => {
     if (!r || !r.podium || !r.podium.length || !(r.podium[0].pts > 0)) { store.set(k, 1); return; }
@@ -833,12 +843,24 @@ let stats = null, statsAt = 0;
 function refreshStats() {
   if (!me) return Promise.resolve();
   statsAt = Date.now();
-  return API("getStats", me.id, KEY).then(st => { stats = st; store.set("bdd:stats", { k: KEY, s: st, c: crewSel }); setTimeout(maybeWeekReview, 1500); renderLeague(); if (active === "scores") renderScores(); if (active === "home") renderHome(); }).catch(() => { statsAt = 0; });
+  return API("getStats", me.id, KEY).then(st => { stats = st; store.set("bdd:stats", { k: KEY, s: st, c: crewSel }); const fs = store.get("bdd:facesend"); if (fs && st.lastFace && st.lastFace.week === fs.week && st.lastFace.pending) sendFaceOff(fs.sec, fs.checked); setTimeout(maybeWeekReview, 1500); renderLeague(); if (active === "scores") renderScores(); if (active === "home") renderHome(); }).catch(() => { statsAt = 0; });
+}
+// Weekly face-off (tied champs race one Mini). The game is the `face` crossword in games/g_midi.js.
+let faceAsked = false;
+function openFaceOff() { loadGame("midi").then(() => playGame("face")).catch(() => toast("Couldn't load the face-off. Check your connection.", 2400)); }
+function sendFaceOff(sec, checked) {
+  const f = stats && stats.lastFace; if (!f || !me) return;
+  store.set("bdd:facesend", { week: f.week, sec, checked });
+  return API("sendFaceOff", me.id, KEY, f.week, sec, checked).then(st => {
+    store.del("bdd:facesend"); stats = st; store.set("bdd:stats", { k: KEY, s: st, c: crewSel }); renderLeague();
+    const g = st.lastFace; toast(!g || !g.pending ? `🏆 ${st.lastChamp ? st.lastChamp.name : "Someone"} wins the week!` : `Time's in. Waiting on ${g.ids.filter(id => !g.done.includes(id)).map(id => g.names[g.ids.indexOf(id)]).join(" & ")}.`, 3000);
+  }).catch(e => toast("Couldn't send your time yet. It'll retry: " + errMsg(e), 3000));
 }
 // Short headline for the Scoreboard card: Monday-Tuesday it's last week's champ, otherwise yesterday's crown.
 function bannerText() {
   if (!stats) return "";
   const d = now.getDay();
+  if (stats.lastFace && stats.lastFace.pending) return `⚔️ Face-off: ${stats.lastFace.names.join(" vs ")}`;
   if (stats.lastChamp && (d === 1 || d === 2)) return `🏆 ${stats.lastChamp.name} won last week`;
   if (stats.crown.length) return `👑 ${stats.crown.map(c => c.name).join(" & ")}`;
   return stats.week.length ? `📈 ${stats.week[0].name} leads` : "";
@@ -885,11 +907,18 @@ function renderLeague() {
   });
   renderAwards();
   const lc = $("league-champ"); lc.innerHTML = "";
-  if (!stats.lastChamp) lc.textContent = "Weekly champ is crowned every Sunday night.";
+  const f = stats.lastFace;
+  if (f && f.pending) {
+    const wait = f.ids.filter(id => !f.done.includes(id)).map(id => f.names[f.ids.indexOf(id)]);
+    lc.append(`⚔️ Last week ended in a tie: ${f.names.join(" vs ")}. A face-off on one Mini decides the champ. `);
+    if (me && f.ids.includes(me.id) && !f.done.includes(me.id)) { const b = el("button", "pill solid", "Play the face-off"); b.addEventListener("click", openFaceOff); lc.append(b); }
+    else lc.append(`Waiting on ${wait.join(" & ")}.`);
+  }
+  else if (!stats.lastChamp) lc.textContent = "Weekly champ is crowned every Sunday night.";
   else {
     lc.append(`🏆 Last week's champ: ${stats.lastChamp.name} with `);
     const pb = el(stats.lastChamp.by ? "button" : "span", null, `${stats.lastChamp.pts} pts`); lc.append(pb);
-    if (stats.lastChamp.tb) lc.append(` · won the tiebreak, ${stats.lastChamp.tb}`);
+    if (stats.lastChamp.tb) lc.append(` · ${stats.lastChamp.tb}`);
     if (stats.lastChamp.by) { const p = stats.weekStart.split("-").map(Number), w = new Date(p[0], p[1] - 1, p[2] - 7), ws = `${w.getFullYear()}-${String(w.getMonth() + 1).padStart(2, "0")}-${String(w.getDate()).padStart(2, "0")}`; wkToggle(pb, lc, "lc", stats.lastChamp.by, ws, "div"); }
   }
 }

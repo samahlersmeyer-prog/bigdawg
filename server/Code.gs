@@ -870,10 +870,51 @@ function weekTable_(days, start, end, names, detail) {
 // Tied on points: most daily crowns that week, then most points over every day played, then best single day.
 function weekCmp_(a, b) { return b.pts - a.pts || b.cr - a.cr || b.all - a.all || b.hi - a.hi; }
 function tieWhy_(a, b) {
-  if (a.cr !== b.cr) return a.cr + ' daily ' + (a.cr === 1 ? 'crown' : 'crowns') + ' to ' + b.cr;
-  if (a.all !== b.all) return a.all + ' to ' + b.all + ' counting every day';
-  if (a.hi !== b.hi) return 'best day ' + a.hi + ' to ' + b.hi;
-  return 'dead even';
+  if (a.cr !== b.cr) return 'won the tiebreak, ' + a.cr + ' daily ' + (a.cr === 1 ? 'crown' : 'crowns') + ' to ' + b.cr;
+  if (a.all !== b.all) return 'won the tiebreak, ' + a.all + ' to ' + b.all + ' counting every day';
+  if (a.hi !== b.hi) return 'won the tiebreak, best day ' + a.hi + ' to ' + b.hi;
+  return 'dead even on every tiebreak';
+}
+// ---------------- Face-off ----------------
+// A finished week tied on points at the top has no champ until the tied players race the same Mini (Sam, Dec 14, 2026).
+// Fastest solve wins (a Check adds 30 s, like the daily Mini); dead-even times fall back to the tiebreak above.
+const FACE_HEADERS = ['week', 'crew', 'playerId', 'seconds', 'checked', 'at'];
+function faceSheet_() { return tabSheet_('FaceOff', FACE_HEADERS, 'A:C'); }
+function faceRows_(week) {
+  return tabValues_('face', faceSheet_, FACE_HEADERS.length).filter(r => asDateKey_(r[0], tz_()) === week && String(r[1]) === CREW_)
+    .map(r => ({ id: String(r[2]), t: Number(r[3]) + (r[4] === true || r[4] === 'TRUE' ? 30 : 0) }));
+}
+// Puts the face-off winner first. Returns null when there's no tie, else { ids, names, done, pending }.
+function applyFace_(table, week) {
+  if (table.length < 2 || !(table[0].pts > 0) || table[1].pts !== table[0].pts) return null;
+  const tied = table.filter(r => r.pts === table[0].pts), rows = faceRows_(week);
+  const t = {}; rows.forEach(r => { if (t[r.id] == null) t[r.id] = r.t; });
+  const f = { week: week, ids: tied.map(r => r.id), names: tied.map(r => r.name), done: tied.filter(r => t[r.id] != null).map(r => r.id) };
+  f.pending = f.done.length < tied.length;
+  if (f.pending) return f;
+  const ord = tied.slice().sort((a, b) => t[a.id] - t[b.id] || weekCmp_(a, b)), w = ord[0], mm = x => Math.floor(x / 60) + ':' + ('0' + (x % 60)).slice(-2);
+  tied.forEach(r => delete r.tb);
+  w.tb = t[w.id] < t[ord[1].id] ? 'won the face-off, ' + mm(t[w.id]) + ' to ' + mm(t[ord[1].id]) : 'face-off was dead even, ' + tieWhy_(w, ord[1]);
+  table.splice(0, tied.length, ...ord);
+  f.times = ord.map(r => ({ id: r.id, name: r.name, t: t[r.id] }));
+  return f;
+}
+function sendFaceOff(id, dateKey, week, seconds, checked) {
+  id = cleanId_(id); dateKey = cleanDate_(dateKey); week = cleanDate_(week);
+  if (week !== addDays_(weekStart_(dateKey), -7)) throw new Error('That face-off is over.');
+  const sec = Math.max(1, Math.min(3600, Math.floor(Number(seconds) || 0)));
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const f = applyFace_(weekTable_(scopedScores_(), week, addDays_(week, 6), scopedNames_(), false), week);
+    if (!f || f.ids.indexOf(id) < 0) throw new Error("You're not in this face-off.");
+    if (f.done.indexOf(id) < 0) {
+      const sh = faceSheet_(), r = sh.getLastRow() + 1;
+      sh.getRange(r, 1, 1, 3).setNumberFormat('@');
+      sh.getRange(r, 1, 1, 6).setValues([[week, CREW_, id, sec, !!checked, new Date()]]);
+    }
+  } finally { lock.releaseLock(); }
+  MEMO_ = {};
+  return getStats(id, dateKey);
 }
 
 // Weekly awards (Mon-Sun). Each is { key, ids, names, why }; up to 3 can share one.
@@ -928,12 +969,13 @@ function getStats(id, dateKey) {
   const names = scopedNames_();
   const days = scopedScores_();
   const ws = weekStart_(dateKey);
-  const last = weekTable_(days, addDays_(ws, -7), addDays_(ws, -1), names, true);
+  const last = weekTable_(days, addDays_(ws, -7), addDays_(ws, -1), names, true), face = applyFace_(last, addDays_(ws, -7));
   return {
     crown: dayWinners_(days[addDays_(dateKey, -1)]).filter(k => names[k]).map(k => ({ id: k, name: names[k] })),
     week: weekTable_(days, ws, dateKey, names, true),
     weekStart: ws,
-    lastChamp: last.length && last[0].pts > 0 ? last[0] : null,
+    lastChamp: last.length && last[0].pts > 0 && !(face && face.pending) ? last[0] : null,
+    lastFace: face,
     awards: weekAwards_(days, ws, dateKey, names),
     lastAwards: weekAwards_(days, addDays_(ws, -7), addDays_(ws, -1), names)
   };
@@ -944,6 +986,7 @@ function getWeekReview(id, dateKey) {
   id = cleanId_(id); dateKey = cleanDate_(dateKey);
   const names = scopedNames_(), days = scopedScores_(), start = addDays_(weekStart_(dateKey), -7), end = addDays_(start, 6);
   const table = weekTable_(days, start, end, names, true);
+  const face = applyFace_(table, start);
   const mi = table.findIndex(x => x.id === id), mine = mi >= 0 ? table[mi] : null;
   const DN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], dayName = d => { let i = 0, x = start; while (x < d && i < 6) { x = addDays_(x, 1); i++; } return DN[i]; };
   const mmss = s => Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
@@ -979,7 +1022,7 @@ function getWeekReview(id, dateKey) {
     start: start, end: end, crew: crew, players: table.length, games: games,
     podium: table.slice(0, 3).map(x => ({ id: x.id, name: x.name, pts: x.pts, tb: x.tb })),
     me: mine ? { rank: mi + 1, pts: mine.pts, by: mine.by, days: mine.days, above: mi > 0 ? { name: table[mi - 1].name, pts: table[mi - 1].pts } : null, below: mi === 0 && table[1] ? { name: table[1].name, pts: table[1].pts } : null } : null,
-    moment: moment, awards: weekAwards_(days, start, end, names)
+    moment: moment, awards: weekAwards_(days, start, end, names), face: face
   };
 }
 // Long-run puzzle standings. Like the weekly league, only your best days count, so a few days off (or joining late)
@@ -995,7 +1038,7 @@ function getAllTime(id, dateKey) {
   // Weekly champions: winner of every finished Mon-Sun league week.
   const champs = [], thisWeek = weekStart_(dateKey), seenW = {};
   Object.keys(days).filter(d => d <= dateKey).forEach(d => { const w = weekStart_(d); if (w < thisWeek) seenW[w] = true; });
-  Object.keys(seenW).sort().forEach(w => { const t = weekTable_(days, w, addDays_(w, 6), names, true); if (t.length && t[0].pts > 0) champs.push({ week: w, id: t[0].id, name: t[0].name, pts: t[0].pts, by: t[0].by, tb: t[0].tb }); });
+  Object.keys(seenW).sort().forEach(w => { const t = weekTable_(days, w, addDays_(w, 6), names, true), f = applyFace_(t, w); if (t.length && t[0].pts > 0 && !(f && f.pending)) champs.push({ week: w, id: t[0].id, name: t[0].name, pts: t[0].pts, by: t[0].by, tb: t[0].tb }); });
   const titles = (k, from, to) => champs.filter(c => c.id === k && c.week >= from.slice(0, 10) && addDays_(c.week, 6) <= to).length;
   const table = (from, to, best) => Object.keys(per).map(k => {
     const list = per[k].filter(x => x.d >= from && x.d <= to); if (!list.length) return null;
@@ -1420,7 +1463,7 @@ const API_FNS = {
   deleteJoke: deleteJoke, listPlayers: listPlayers, claimPlayer: claimPlayer, react: react, getStats: getStats,
   getPlayerCard: getPlayerCard, markSeen: markSeen, sendFeedback: sendFeedback, submitArcade: submitArcade, getArcade: getArcade, sendDare: sendDare, answerDare: answerDare,
   bootData: bootData, getAllTime: getAllTime, getCrews: getCrews, createCrew: createCrew, joinCrew: joinCrew, leaveCrew: leaveCrew, renameCrew: renameCrew, removeFromCrew: removeFromCrew, newCrewCode: newCrewCode, requestJoin: requestJoin, answerJoin: answerJoin, addToCrew: addToCrew, getWeekReview: getWeekReview,
-  getFeudSurvey: getFeudSurvey, sendFeudSurvey: sendFeudSurvey, sendDig: sendDig, getDig: getDig, feudHost: feudHost, feudPush: feudPush, feudWatch: feudWatch,
+  getFeudSurvey: getFeudSurvey, sendFeudSurvey: sendFeudSurvey, sendDig: sendDig, sendFaceOff: sendFaceOff, getDig: getDig, feudHost: feudHost, feudPush: feudPush, feudWatch: feudWatch,
   tvHost: tvHost, tvPush: tvPush, tvWatch: tvWatch
 };
 function doPost(e) {
