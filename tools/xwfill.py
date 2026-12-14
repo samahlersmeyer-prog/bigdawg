@@ -10,7 +10,7 @@ import random, re
 from wordfreq import top_n_list
 _DICT = {w.strip() for w in open("/usr/share/dict/american-english") if w.strip().isalpha() and w.strip().islower()}
 # words we never want in a family puzzle, plus odd fill that slips through the dictionary
-BLOCK = set("""gunmen greys hanged orgasm rapes herpes erotica twerk fulfil chilli tonne randy stoner lewd psycho bigot dope vaping rimes abed sex sexy sexual nude naked kill killer killed rape raped porn drug drugs bitch damn hell slut whore
+BLOCK = set("""vulva gunmen greys hanged orgasm rapes herpes erotica twerk fulfil chilli tonne randy stoner lewd psycho bigot dope vaping rimes abed sex sexy sexual nude naked kill killer killed rape raped porn drug drugs bitch damn hell slut whore
 nazi nazis gay gays fag dick cock anal anus penis vagina boob boobs tit tits ass arse crap piss shit fuck bloody
 enema suicide murder heroin cocaine bomb bombs gun guns rifle rifles kills dead death deaths die died dies dying abuse
 abort slave slaves racist rapist pimp stab stabbed corpse casket coffin cancer tumor panty imams jihad isis pussy thong urine
