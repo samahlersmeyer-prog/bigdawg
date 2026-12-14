@@ -101,11 +101,11 @@ function showWeekReview(r) {
   box.append(el("div", "kick", `Week in review · ${fmtD(r.start)}–${fmtD(r.end).replace(/^[A-Za-z]+ /, "")}${r.crew ? " · " + r.crew : ""}`));
   box.append(el("h2", null, m && m.rank === 1 ? "You won the week! 🏆" : `🏆 ${champ.name} won the week`));
   const pod = el("div", "pod");
-  [[1, "🥈", 70], [0, "🥇", 96], [2, "🥉", 54]].forEach(([k, md, h]) => { const x = r.podium[k], d = el("div"); if (x) { const bar = el("i", null, md); bar.style.height = h + "px"; const nm = el("span", null, x.name); d.append(nm, el("small", null, x.pts + " pts"), bar); } pod.appendChild(d); });
+  [[1, "🥈", 70], [0, "🥇", 96], [2, "🥉", 54]].forEach(([k, md, h]) => { const x = r.podium[k], d = el("div"); if (x) { const bar = el("i", null, md); bar.style.height = h + "px"; const nm = el("span", null, x.name); d.append(nm, el("small", null, x.pts + " pts" + (k === 0 && x.tb ? " · tiebreak" : "")), bar); } pod.appendChild(d); });
   box.append(pod);
   if (m) {
     const yc = el("div", "card"); yc.append(el("span", "lbl", "Your week"));
-    yc.append(el("b", "big", `#${m.rank} of ${r.players} · ${m.pts} pts`), el("span", null, m.above ? `${m.above.pts - m.pts} pts behind ${m.above.name} for #${m.rank - 1}` : m.below ? `${m.pts - m.below.pts} pts ahead of ${m.below.name}` : "Top of the board."));
+    yc.append(el("b", "big", `#${m.rank} of ${r.players} · ${m.pts} pts`), el("span", null, m.above && m.above.pts === m.pts ? `Tied with ${m.above.name} on points, lost the tiebreak` : m.above ? `${m.above.pts - m.pts} pts behind ${m.above.name} for #${m.rank - 1}` : m.below ? `${m.pts - m.below.pts} pts ahead of ${m.below.name}` : "Top of the board."));
     const bars = el("div", "bars"), byD = {}; (m.by || []).forEach(x => byD[x.d] = x);
     const p = r.start.split("-").map(Number);
     ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach((dn, i) => { const dt = new Date(p[0], p[1] - 1, p[2] + i), dk = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`, x = byD[dk], v = x ? x.p : 0;
@@ -889,6 +889,7 @@ function renderLeague() {
   else {
     lc.append(`🏆 Last week's champ: ${stats.lastChamp.name} with `);
     const pb = el(stats.lastChamp.by ? "button" : "span", null, `${stats.lastChamp.pts} pts`); lc.append(pb);
+    if (stats.lastChamp.tb) lc.append(` · won the tiebreak, ${stats.lastChamp.tb}`);
     if (stats.lastChamp.by) { const p = stats.weekStart.split("-").map(Number), w = new Date(p[0], p[1] - 1, p[2] - 7), ws = `${w.getFullYear()}-${String(w.getMonth() + 1).padStart(2, "0")}-${String(w.getDate()).padStart(2, "0")}`; wkToggle(pb, lc, "lc", stats.lastChamp.by, ws, "div"); }
   }
 }

@@ -310,7 +310,7 @@ function showWeekReview(r) {
       var bar = el("i", null, md);
       bar.style.height = h + "px";
       var nm = el("span", null, x.name);
-      d.append(nm, el("small", null, x.pts + " pts"), bar);
+      d.append(nm, el("small", null, x.pts + " pts" + (k === 0 && x.tb ? " · tiebreak" : "")), bar);
     }
     pod.appendChild(d);
   });
@@ -318,7 +318,7 @@ function showWeekReview(r) {
   if (m) {
     var yc = el("div", "card");
     yc.append(el("span", "lbl", "Your week"));
-    yc.append(el("b", "big", "#".concat(m.rank, " of ").concat(r.players, " \xB7 ").concat(m.pts, " pts")), el("span", null, m.above ? "".concat(m.above.pts - m.pts, " pts behind ").concat(m.above.name, " for #").concat(m.rank - 1) : m.below ? "".concat(m.pts - m.below.pts, " pts ahead of ").concat(m.below.name) : "Top of the board."));
+    yc.append(el("b", "big", "#".concat(m.rank, " of ").concat(r.players, " \xB7 ").concat(m.pts, " pts")), el("span", null, m.above && m.above.pts === m.pts ? "Tied with ".concat(m.above.name, " on points, lost the tiebreak") : m.above ? "".concat(m.above.pts - m.pts, " pts behind ").concat(m.above.name, " for #").concat(m.rank - 1) : m.below ? "".concat(m.pts - m.below.pts, " pts ahead of ").concat(m.below.name) : "Top of the board."));
     var bars = el("div", "bars"),
       byD = {};
     (m.by || []).forEach(function (x) {
@@ -1989,6 +1989,7 @@ function renderLeague() {
     lc.append("\uD83C\uDFC6 Last week's champ: ".concat(stats.lastChamp.name, " with "));
     var pb = el(stats.lastChamp.by ? "button" : "span", null, "".concat(stats.lastChamp.pts, " pts"));
     lc.append(pb);
+    if (stats.lastChamp.tb) lc.append(" \xB7 won the tiebreak, ".concat(stats.lastChamp.tb));
     if (stats.lastChamp.by) {
       var p = stats.weekStart.split("-").map(Number),
         w = new Date(p[0], p[1] - 1, p[2] - 7),

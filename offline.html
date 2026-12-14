@@ -934,18 +934,28 @@ function weekStart_(dateKey) {
 const WEEK_BEST = 5;
 // detail=true adds `by`: every day played with its points per game and whether it was one of the best 5 that counted.
 function weekTable_(days, start, end, names, detail) {
-  const per = {};
+  const per = {}, crowns = {};
   for (let d = start, i = 0; d <= end && i < 400; d = addDays_(d, 1), i++) {
     if (!days[d]) continue;
+    dayWinners_(days[d]).forEach(k => crowns[k] = (crowns[k] || 0) + 1);
     const p = dayParts_(days[d]);
     Object.keys(p).forEach(k => { const x = p[k]; (per[k] = per[k] || []).push({ d: d, p: x.f + x.g + x.c + x.s, f: x.f, g: x.g, c: x.c, s: x.s }); });
   }
   return Object.keys(per).filter(k => names[k]).map(k => {
     const top = per[k].slice().sort((a, b) => b.p - a.p || (a.d < b.d ? -1 : 1)).slice(0, WEEK_BEST);
-    const row = { id: k, name: names[k], pts: top.reduce((a, b) => a + b.p, 0), days: per[k].length };
+    const row = { id: k, name: names[k], pts: top.reduce((a, b) => a + b.p, 0), days: per[k].length,
+      cr: crowns[k] || 0, all: per[k].reduce((a, b) => a + b.p, 0), hi: top.length ? top[0].p : 0 };
     if (detail) { top.forEach(x => x.k = 1); row.by = per[k]; }
     return row;
-  }).sort((a, b) => b.pts - a.pts);
+  }).sort(weekCmp_).map((r, i, a) => { const t = a[i + 1]; if (t && t.pts === r.pts) r.tb = tieWhy_(r, t); return r; });
+}
+// Tied on points: most daily crowns that week, then most points over every day played, then best single day.
+function weekCmp_(a, b) { return b.pts - a.pts || b.cr - a.cr || b.all - a.all || b.hi - a.hi; }
+function tieWhy_(a, b) {
+  if (a.cr !== b.cr) return a.cr + ' daily ' + (a.cr === 1 ? 'crown' : 'crowns') + ' to ' + b.cr;
+  if (a.all !== b.all) return a.all + ' to ' + b.all + ' counting every day';
+  if (a.hi !== b.hi) return 'best day ' + a.hi + ' to ' + b.hi;
+  return 'dead even';
 }
 
 // Weekly awards (Mon-Sun). Each is { key, ids, names, why }; up to 3 can share one.
@@ -1049,7 +1059,7 @@ function getWeekReview(id, dateKey) {
   const crew = CREW_ && CREW_ !== 'all' ? (readCrews_().find(c => c.id === CREW_) || {}).name || '' : '';
   return {
     start: start, end: end, crew: crew, players: table.length, games: games,
-    podium: table.slice(0, 3).map(x => ({ id: x.id, name: x.name, pts: x.pts })),
+    podium: table.slice(0, 3).map(x => ({ id: x.id, name: x.name, pts: x.pts, tb: x.tb })),
     me: mine ? { rank: mi + 1, pts: mine.pts, by: mine.by, days: mine.days, above: mi > 0 ? { name: table[mi - 1].name, pts: table[mi - 1].pts } : null, below: mi === 0 && table[1] ? { name: table[1].name, pts: table[1].pts } : null } : null,
     moment: moment, awards: weekAwards_(days, start, end, names)
   };
@@ -1067,7 +1077,7 @@ function getAllTime(id, dateKey) {
   // Weekly champions: winner of every finished Mon-Sun league week.
   const champs = [], thisWeek = weekStart_(dateKey), seenW = {};
   Object.keys(days).filter(d => d <= dateKey).forEach(d => { const w = weekStart_(d); if (w < thisWeek) seenW[w] = true; });
-  Object.keys(seenW).sort().forEach(w => { const t = weekTable_(days, w, addDays_(w, 6), names, true); if (t.length && t[0].pts > 0) champs.push({ week: w, id: t[0].id, name: t[0].name, pts: t[0].pts, by: t[0].by }); });
+  Object.keys(seenW).sort().forEach(w => { const t = weekTable_(days, w, addDays_(w, 6), names, true); if (t.length && t[0].pts > 0) champs.push({ week: w, id: t[0].id, name: t[0].name, pts: t[0].pts, by: t[0].by, tb: t[0].tb }); });
   const titles = (k, from, to) => champs.filter(c => c.id === k && c.week >= from.slice(0, 10) && addDays_(c.week, 6) <= to).length;
   const table = (from, to, best) => Object.keys(per).map(k => {
     const list = per[k].filter(x => x.d >= from && x.d <= to); if (!list.length) return null;
@@ -4883,11 +4893,11 @@ function showWeekReview(r) {
   box.append(el("div", "kick", `Week in review · ${fmtD(r.start)}–${fmtD(r.end).replace(/^[A-Za-z]+ /, "")}${r.crew ? " · " + r.crew : ""}`));
   box.append(el("h2", null, m && m.rank === 1 ? "You won the week! 🏆" : `🏆 ${champ.name} won the week`));
   const pod = el("div", "pod");
-  [[1, "🥈", 70], [0, "🥇", 96], [2, "🥉", 54]].forEach(([k, md, h]) => { const x = r.podium[k], d = el("div"); if (x) { const bar = el("i", null, md); bar.style.height = h + "px"; const nm = el("span", null, x.name); d.append(nm, el("small", null, x.pts + " pts"), bar); } pod.appendChild(d); });
+  [[1, "🥈", 70], [0, "🥇", 96], [2, "🥉", 54]].forEach(([k, md, h]) => { const x = r.podium[k], d = el("div"); if (x) { const bar = el("i", null, md); bar.style.height = h + "px"; const nm = el("span", null, x.name); d.append(nm, el("small", null, x.pts + " pts" + (k === 0 && x.tb ? " · tiebreak" : "")), bar); } pod.appendChild(d); });
   box.append(pod);
   if (m) {
     const yc = el("div", "card"); yc.append(el("span", "lbl", "Your week"));
-    yc.append(el("b", "big", `#${m.rank} of ${r.players} · ${m.pts} pts`), el("span", null, m.above ? `${m.above.pts - m.pts} pts behind ${m.above.name} for #${m.rank - 1}` : m.below ? `${m.pts - m.below.pts} pts ahead of ${m.below.name}` : "Top of the board."));
+    yc.append(el("b", "big", `#${m.rank} of ${r.players} · ${m.pts} pts`), el("span", null, m.above && m.above.pts === m.pts ? `Tied with ${m.above.name} on points, lost the tiebreak` : m.above ? `${m.above.pts - m.pts} pts behind ${m.above.name} for #${m.rank - 1}` : m.below ? `${m.pts - m.below.pts} pts ahead of ${m.below.name}` : "Top of the board."));
     const bars = el("div", "bars"), byD = {}; (m.by || []).forEach(x => byD[x.d] = x);
     const p = r.start.split("-").map(Number);
     ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach((dn, i) => { const dt = new Date(p[0], p[1] - 1, p[2] + i), dk = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`, x = byD[dk], v = x ? x.p : 0;
@@ -5671,6 +5681,7 @@ function renderLeague() {
   else {
     lc.append(`🏆 Last week's champ: ${stats.lastChamp.name} with `);
     const pb = el(stats.lastChamp.by ? "button" : "span", null, `${stats.lastChamp.pts} pts`); lc.append(pb);
+    if (stats.lastChamp.tb) lc.append(` · won the tiebreak, ${stats.lastChamp.tb}`);
     if (stats.lastChamp.by) { const p = stats.weekStart.split("-").map(Number), w = new Date(p[0], p[1] - 1, p[2] - 7), ws = `${w.getFullYear()}-${String(w.getMonth() + 1).padStart(2, "0")}-${String(w.getDate()).padStart(2, "0")}`; wkToggle(pb, lc, "lc", stats.lastChamp.by, ws, "div"); }
   }
 }

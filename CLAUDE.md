@@ -28,6 +28,9 @@ Sam's daily puzzle app for his friends. Live at https://samahlersmeyer-prog.gith
 
 The `js/` files are classic scripts sharing one global scope, loaded in order data → core → daily → social → arcade → boot. Code that runs at load time can only use things from its own file or earlier files; functions called later (from clicks or `boot()`) can live anywhere.
 
+## Weekly league tiebreak
+`weekTable_` in `Code.gs` (Dec 14, 2026, after Wemily and RP tied at 82): tied on points → most daily crowns that week → most points over every day played (not just the best 5) → best single day (`weekCmp_`). The winner's row gets `tb` ("4 daily crowns to 1"), shown on last week's champ line and the Week in Review podium.
+
 ## The Den
 `DEN_SECTIONS` in `js/arcade.js` sets the daily puzzles: Words and Logic, in a fixed order. In Words the first 4 unfinished get big cards and the rest are compact; Logic is all compact. Re-rank that order by hand every month or so from play counts (distinct players per week), not live. NEW games (`FRESH`) pin to the top of their section for 7 days; finished puzzles sink to a slim ✓ row. Den puzzle names are plain (Links, Waffle, Hive, Guess, Dig, Sudoku, Pips, Mahjong, Scapes), no "Dawg" prefix, like the core four. Icons are small SVGs in `DEN_ICONS`. Cards show 👑 today's leader and how many played.
 - Den Four (the Den's own chill leaderboard): each Den daily ranks the crew today (5 for 1st, 4, 3, 2, then 1 for finishing; ties share), your best 4 count. Strip at the top of The Den (`renderDen4`), board modal (`openDenBoard`: Today / Week = best 5 days / Specialists = each puzzle's week leader), and a line on each Den results card (`den4Note`). Today is worked out on the phone from `arcade.games[k].today`; Week comes from `denFour_` in `Code.gs` (`arcade.den`). Never on the main Scoreboard.
