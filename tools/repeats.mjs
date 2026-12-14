@@ -34,7 +34,8 @@ groups.forEach((x, a) => groups.slice(a + 1).forEach(y => {
 
 // Crosswords: the Mini (5x5, js/data.js) and the Midi (7x7, games/g_midi.js) on one timeline by play date,
 // since people play both every day. An upcoming grid may not reuse any clue already used in either game,
-// any answer of 4+ letters already used in either game, or a 3-letter answer used in the last 30 days.
+// a 3-letter answer used in the last 30 days, or a 4+ letter answer used before (Midi: ever; Mini: in the last
+// 60 days — Sam's call on Dec 14, 2026, since the 5x5 ran out of common words and got too hard under never-repeat).
 const BLACK = { A: [0, 24], B: [4, 20], C: [0, 4, 20, 24] };
 const miniEntries = m => {
   const g = Array(25).fill(""), bl = BLACK[m.p];
@@ -61,7 +62,8 @@ for (const g of grids) {
   const why = [];
   for (const [w0, c] of g.e) {
     const w = w0.toLowerCase(), pw = seenW.get(w), pc = seenC.get(clueKey(c));
-    if (pw && (w.length >= 4 || g.day - pw.day <= 30)) why.push(`${w.toUpperCase()} (${pw.game} #${pw.i + 1})`);
+    const gap = g.day - (pw ? pw.day : 0);
+    if (pw && (w.length >= 4 ? g.game === "Midi" || gap <= 60 : gap <= 30)) why.push(`${w.toUpperCase()} (${pw.game} #${pw.i + 1})`);
     if (pc) why.push(`clue "${c}" (${pc.game} #${pc.i + 1})`);
   }
   for (const [w, c] of g.e) { seenW.set(w.toLowerCase(), g); seenC.set(clueKey(c), g); }
