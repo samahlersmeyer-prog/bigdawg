@@ -30,7 +30,8 @@ armpit lam lager mph lbs mfg beers gulag beer wine whisky
 pis dpi semen multi pus snot mpg approx offs sleaze berg pkg kinda hypo
 nigga nigger niggas matt tron booby ftp atty obj alts diss uterus chad fecal feces saree corp foo debs poss burka
 adv phallic sissy libido illus orgies caudal ameer ripper ells
-bldg natl voyeur waldo diff peyote gees sepsis bowel dept noose""".split())
+bldg natl voyeur waldo diff peyote gees sepsis bowel dept noose
+milf midget erotic cont acct xii xiv xiii xvi xvii xix xxi pol sahib cosy seduce gotta womb""".split())
 
 
 def words(top=30000):

@@ -57,7 +57,7 @@ const MIDI_OFF = 29; // Midi day 1 = Nov 4, 2026 = Mini day 30
 const grids = [...MINIS.map((m, i) => ({ game: "Mini", i, day: i, e: miniEntries(m) })),
   ...MIDIS.map((m, i) => ({ game: "Midi", i, day: i + MIDI_OFF, e: midiEntries(m) }))].sort((a, b) => a.day - b.day);
 const clueKey = c => String(c).toLowerCase().replace(/[^a-z0-9_]/g, "");
-const seenW = new Map(), seenC = new Map();
+const seenW = new Map(), seenC = new Map(), done = [];
 for (const g of grids) {
   const why = [];
   for (const [w0, c] of g.e) {
@@ -66,6 +66,10 @@ for (const g of grids) {
     if (pw && (gap <= (w.length >= 4 ? 60 : 30))) why.push(`${w.toUpperCase()} (${pw.game} #${pw.i + 1})`);
     if (pc) why.push(`clue "${c}" (${pc.game} #${pc.i + 1})`);
   }
+  // no grid may share 3+ answers of 4+ letters with any earlier grid (stops whole puzzles coming back)
+  const long = new Set(g.e.map(([w]) => w.toLowerCase()).filter(w => w.length >= 4));
+  for (const h of done) { const n = h.long.filter(w => long.has(w)).length; if (n >= 3) why.push(`${n} answers shared with ${h.game} #${h.i + 1}`); }
+  done.push({ game: g.game, i: g.i, long: [...long] });
   for (const [w, c] of g.e) { seenW.set(w.toLowerCase(), g); seenC.set(clueKey(c), g); }
   if (why.length) (g.day > DAY ? out : past).push(`${g.game} #${g.i + 1}: ${why.join(", ")}`);
 }
