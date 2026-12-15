@@ -345,6 +345,7 @@ var freshState = function freshState() {
       mistakes: 0
     },
     mini: {
+      r: MINI_R,
       fill: Array(25).fill(""),
       el: 0,
       started: false,
@@ -363,10 +364,11 @@ var freshState = function freshState() {
     }
   };
 };
+var MINI_R = KEY === "2026-12-15" ? 1 : 0;
 function fixGames(st) {
   var f = freshState();
   GAMES.forEach(function (g) {
-    if (!st[g] || g === "strands" && st[g].g !== SP.g) st[g] = f[g];
+    if (!st[g] || g === "strands" && st[g].g !== SP.g || g === "mini" && (st[g].r || 0) !== MINI_R) st[g] = f[g];
   });
   return st;
 }
@@ -402,6 +404,7 @@ function gameRank(g, x) {
   if (g === "strands" && x.g !== SP.g) return -1;
   var done = x.done ? 1e9 : 0,
     el = Number(x.el) || 0;
+  if (g === "mini" && (x.r || 0) !== MINI_R) return -1;
   if (g === "mini") return done + (x.fill || []).filter(Boolean).length * 1e5 + (x.started ? 1 : 0) + el / 1e4;
   return done + ((x.found || []).length + (x.hints || []).length) * 1e5 + (x.started ? 1 : 0) + el / 1e4;
 }

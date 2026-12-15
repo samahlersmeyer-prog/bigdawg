@@ -450,7 +450,10 @@ function todayEntry() {
   var t = {};
   if (fiveDone()) t.f = fiveSummary();
   if (groupsDone()) t.g = groupsSummary();
-  if (S.mini.done) t.c = miniSummary();
+  if (S.mini.done) {
+    t.c = miniSummary();
+    if (MINI_R) t.c.r = MINI_R;
+  }
   if (S.strands.done) t.s = strandsSummary();
   return t;
 }
@@ -518,7 +521,7 @@ function lockFromBoard(t) {
     sel.clear();
     changed = true;
   }
-  if (t.c && !S.mini.done) {
+  if (t.c && !S.mini.done && !MINI_R) {
     TM.mini.start = null;
     Object.assign(S.mini, {
       started: true,

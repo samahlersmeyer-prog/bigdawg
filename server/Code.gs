@@ -276,7 +276,7 @@ function submit(id, dateKey, entry) {
       row[5] = Number(g.m); row[6] = !!g.w; row[7] = g.rows.slice(0, 8).join('|');
     }
     const c = entry.c;
-    if (row[8] === '' && c && Number(c.t) > 0 && Number(c.t) < 86400) { row[8] = Math.round(Number(c.t)); row[9] = !!c.k; }
+    if (row[8] === '' && c && (dateKey !== MINI_RESET_DAY_ || c.r) && Number(c.t) > 0 && Number(c.t) < 86400) { row[8] = Math.round(Number(c.t)); row[9] = !!c.k; }
     const s = entry.s;
     if ((row[11] === '' || row[11] == null) && s && Number(s.t) > 0 && Number(s.t) < 86400 && Number(s.h) >= 0 && Number(s.h) <= 20) { row[11] = Math.round(Number(s.t)); row[12] = Math.round(Number(s.h)); }
     row[10] = new Date();
@@ -395,6 +395,9 @@ function mergeProgress_(oldJson, newJson) {
   if (a.pid !== b.pid) return newJson; // different puzzle set: the new one wins
   const out = { v: 2, pid: b.pid };
   ['five', 'groups', 'mini', 'strands'].forEach(g => { out[g] = gameRank_(g, b[g]) >= gameRank_(g, a[g]) ? b[g] : a[g]; });
+  // Restarted Mini (Dec 15, 2026): progress from before the restart (no r) is dropped.
+  const ra = a.mini && a.mini.r, rb = b.mini && b.mini.r;
+  if (ra !== rb) out.mini = rb ? b.mini : ra ? a.mini : out.mini;
   // Strands board re-laid out mid-day: progress on the old layout is dropped, the new board wins.
   const ga = a.strands && a.strands.g, gb = b.strands && b.strands.g;
   if (ga !== gb) out.strands = gb ? b.strands : ga ? a.strands : out.strands;
@@ -1472,12 +1475,28 @@ function doPost(e) {
   const out = apiCall_(req);
   return ContentService.createTextOutput(JSON.stringify(out === undefined ? null : out)).setMimeType(ContentService.MimeType.JSON);
 }
+// Dec 15, 2026: the Mini's down clues were wrong, so Sam cleared that day's Mini for everyone.
+// Runs once: wipes that day's Mini times from Scores. Phones restart their Mini (MINI_R in js/core.js).
+const MINI_RESET_DAY_ = '2026-12-15';
+function miniResetOnce_() {
+  const props = PropertiesService.getScriptProperties(), flag = 'miniReset:' + MINI_RESET_DAY_;
+  if (props.getProperty(flag)) return;
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    if (props.getProperty(flag)) return;
+    const sh = scoresSheet_(), tz = ss_().getSpreadsheetTimeZone(), n = sh.getLastRow() - 1;
+    if (n > 0) sh.getRange(2, 1, n, 1).getValues().forEach((v, i) => { if (asDateKey_(v[0], tz) === MINI_RESET_DAY_) sh.getRange(i + 2, 9, 1, 2).setValues([['', '']]); });
+    props.setProperty(flag, String(new Date()));
+    rcBump_();
+  } finally { lock.releaseLock(); }
+}
 function apiCall_(req) {
   let out;
   try {
     const fn = API_FNS[req.fn];
     if (!fn) throw new Error('Unknown call.');
     READONLY_ = !!READ_FNS_[req.fn]; RC_VER_ = null;
+    miniResetOnce_();
     if (!READONLY_) rcBump_();
     setScope_(req.crew, req.me);
     out = { ok: true, result: fn.apply(null, Array.isArray(req.args) ? req.args : []) };

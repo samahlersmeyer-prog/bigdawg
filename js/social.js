@@ -157,7 +157,7 @@ function postStatus() {
 }
 function refreshPostLines() { const [ok, t] = postStatus(); document.querySelectorAll(".postline").forEach(p => { p.textContent = t; p.classList.toggle("ok", ok); }); }
 function setPost(s) { postState = s; refreshPostLines(); }
-function todayEntry() { const t = {}; if (fiveDone()) t.f = fiveSummary(); if (groupsDone()) t.g = groupsSummary(); if (S.mini.done) t.c = miniSummary(); if (S.strands.done) t.s = strandsSummary(); return t; }
+function todayEntry() { const t = {}; if (fiveDone()) t.f = fiveSummary(); if (groupsDone()) t.g = groupsSummary(); if (S.mini.done) { t.c = miniSummary(); if (MINI_R) t.c.r = MINI_R; } if (S.strands.done) t.s = strandsSummary(); return t; }
 function pushResult() {
   if (!me) { setPost("noname"); return; }
   const entry = todayEntry();
@@ -190,7 +190,7 @@ function lockFromBoard(t) {
   let changed = false;
   if (t.f && !fiveDone()) { S.five.locked = { w: !!t.f.w, n: t.f.n, rows: t.f.rows.slice() }; current = ""; changed = true; }
   if (t.g && !groupsDone()) { S.groups.history = t.g.rows.slice(); S.groups.mistakes = t.g.w ? t.g.m : 4; S.groups.solved = t.g.w ? [0, 1, 2, 3] : []; sel.clear(); changed = true; }
-  if (t.c && !S.mini.done) { TM.mini.start = null; Object.assign(S.mini, { started: true, done: true, el: t.c.t, checked: !!t.c.k, fill: SOL.map(x => x || ""), wrong: [] }); changed = true; }
+  if (t.c && !S.mini.done && !MINI_R) { TM.mini.start = null; Object.assign(S.mini, { started: true, done: true, el: t.c.t, checked: !!t.c.k, fill: SOL.map(x => x || ""), wrong: [] }); changed = true; }
   if (t.s && !S.strands.done) { TM.strands.start = null; Object.assign(S.strands, { started: true, done: true, el: t.s.t, found: STW.map((x, k) => k), hints: STW.map((x, k) => k).slice(0, t.s.h || 0) }); stPath = []; changed = true; }
   if (changed) { save(); colorKeyboard(); renderBoard(); renderGroups(); show(active); }
 }

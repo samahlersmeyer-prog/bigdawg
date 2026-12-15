@@ -358,7 +358,7 @@ function submit(id, dateKey, entry) {
       row[5] = Number(g.m); row[6] = !!g.w; row[7] = g.rows.slice(0, 8).join('|');
     }
     const c = entry.c;
-    if (row[8] === '' && c && Number(c.t) > 0 && Number(c.t) < 86400) { row[8] = Math.round(Number(c.t)); row[9] = !!c.k; }
+    if (row[8] === '' && c && (dateKey !== MINI_RESET_DAY_ || c.r) && Number(c.t) > 0 && Number(c.t) < 86400) { row[8] = Math.round(Number(c.t)); row[9] = !!c.k; }
     const s = entry.s;
     if ((row[11] === '' || row[11] == null) && s && Number(s.t) > 0 && Number(s.t) < 86400 && Number(s.h) >= 0 && Number(s.h) <= 20) { row[11] = Math.round(Number(s.t)); row[12] = Math.round(Number(s.h)); }
     row[10] = new Date();
@@ -477,6 +477,9 @@ function mergeProgress_(oldJson, newJson) {
   if (a.pid !== b.pid) return newJson; // different puzzle set: the new one wins
   const out = { v: 2, pid: b.pid };
   ['five', 'groups', 'mini', 'strands'].forEach(g => { out[g] = gameRank_(g, b[g]) >= gameRank_(g, a[g]) ? b[g] : a[g]; });
+  // Restarted Mini (Dec 15, 2026): progress from before the restart (no r) is dropped.
+  const ra = a.mini && a.mini.r, rb = b.mini && b.mini.r;
+  if (ra !== rb) out.mini = rb ? b.mini : ra ? a.mini : out.mini;
   // Strands board re-laid out mid-day: progress on the old layout is dropped, the new board wins.
   const ga = a.strands && a.strands.g, gb = b.strands && b.strands.g;
   if (ga !== gb) out.strands = gb ? b.strands : ga ? a.strands : out.strands;
@@ -1554,12 +1557,28 @@ function doPost(e) {
   const out = apiCall_(req);
   return ContentService.createTextOutput(JSON.stringify(out === undefined ? null : out)).setMimeType(ContentService.MimeType.JSON);
 }
+// Dec 15, 2026: the Mini's down clues were wrong, so Sam cleared that day's Mini for everyone.
+// Runs once: wipes that day's Mini times from Scores. Phones restart their Mini (MINI_R in js/core.js).
+const MINI_RESET_DAY_ = '2026-12-15';
+function miniResetOnce_() {
+  const props = PropertiesService.getScriptProperties(), flag = 'miniReset:' + MINI_RESET_DAY_;
+  if (props.getProperty(flag)) return;
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    if (props.getProperty(flag)) return;
+    const sh = scoresSheet_(), tz = ss_().getSpreadsheetTimeZone(), n = sh.getLastRow() - 1;
+    if (n > 0) sh.getRange(2, 1, n, 1).getValues().forEach((v, i) => { if (asDateKey_(v[0], tz) === MINI_RESET_DAY_) sh.getRange(i + 2, 9, 1, 2).setValues([['', '']]); });
+    props.setProperty(flag, String(new Date()));
+    rcBump_();
+  } finally { lock.releaseLock(); }
+}
 function apiCall_(req) {
   let out;
   try {
     const fn = API_FNS[req.fn];
     if (!fn) throw new Error('Unknown call.');
     READONLY_ = !!READ_FNS_[req.fn]; RC_VER_ = null;
+    miniResetOnce_();
     if (!READONLY_) rcBump_();
     setScope_(req.crew, req.me);
     out = { ok: true, result: fn.apply(null, Array.isArray(req.args) ? req.args : []) };
@@ -3729,7 +3748,7 @@ const MINIS = [
 {"p":"C","a":["rib","tuned","altar","berry","rod"],"ca":["Barbecue bone","Like a ready guitar","Wedding spot at church","Blue or straw fruit","Fishing pole"],"cd":["Bar bill","Measuring stick","Song opener","Lumberjack's look","Not wet"]},
 {"p":"B","a":["loss","autos","stall","servo","deep"],"ca":["Opposite of a win","Cars","Horse's spot in a barn","Small motor in a robot arm","Like the end of a pool for diving"],"cd":["Scottish girl","Exposed, as a secret agent","Look without blinking","Crack, as a puzzle","Pig's meal"]},
 {"p":"C","a":["aft","inlet","stash","misty","shy"],"ca":["Toward a ship's stern","Little bay","Secret candy supply","Foggy","Bashful"],"cd":["Doctrine, informally","People against something","Camera burst","Grumpy","Your, in an old hymn"]},
-{"p":"A","a":["also","tried","asked","poems","ends"],"ca":["In addition","Gave it a shot","Posed a question","Works by Robert Frost","Finishes"],"cd":["Sticky roll in a desk drawer","Crime of setting a fire on purpose","Gave a thumbs-up to","Appears to be","Chances, in betting"]},
+{"p":"A","a":["blue","crepe","ravel","evens","word"],"ca":["Color of a clear sky","Thin French pancake","Tangle up, like yarn","Makes level","\"You have my ___\" (promise)"],"cd":["Rowing team","Shout after a great show","Crowbar, e.g.","Knock over","Slippery sea swimmers"]},
 {"p":"C","a":["saw","sushi","upset","pears","rye"],"ca":["Tool with teeth","Rolls at a Japanese restaurant","Surprise win by an underdog","Bartlett fruits","Bread with caraway seeds"],"cd":["What's up, casually","___ Bowl","Test, as ore","Question about location","Belonging to it"]},
 {"p":"A","a":["most","coupe","login","ashes","nets"],"ca":["Majority","Two-door car","Sign-in","What's left after a campfire","Basketball hoop attachments"],"cd":["Family group","Antlered animal of Maine","Should","Secret agents","Perfect scores in gymnastics, once"]},
 {"p":"A","a":["that","shave","levee","users","gent"],"ca":["This or ___","Use a razor","River wall","App audience","Gentleman, for short"],"cd":["Garden pest without a shell","Those, but nearer","Safe place","Turn away, as eyes","Golf pegs"]},
@@ -3797,7 +3816,7 @@ const MINIS = [
 {"p":"C","a":["tip","mines","ultra","geeky","dry"],"ca":["Server's extra","Coal sites","Extreme","Nerdy","Arid"],"cd":["Cup","Like a bathroom floor","Lay to rest","Cheerful","Declare"]},
 {"p":"C","a":["off","moray","ozone","mecca","sky"],"ca":["Switched down","Eel","Air layer","Hot spot","Heavens"],"cd":["Mother","Seeps","Dress","Elegant","Yes vote"]},
 {"p":"A","a":["than","erase","raise","asked","shut"],"ca":["Compared with","Wipe the whiteboard","Pay bump","Put a question to","Closed"],"cd":["Historical periods","Garbage","5-7-5 poem","Plus on a resume","Can't do without"]},
-{"p":"B","a":["last","usher","shame","helps","slot"],"ca":["Hold up over time","Show to a seat","Too bad","Lends a hand","Coin opening"],"cd":["Green and thick","Fireplace leftovers","Will, formally","Beats per minute","Take a break"]},
+{"p":"B","a":["last","usher","shame","helps","slot"],"ca":["Hold up over time","Show to a seat","Too bad","Lends a hand","Coin opening"],"cd":["Green and thick","Fireplace leftovers","Will, formally","Beats per minute","Take a break"]}
 ];
 const STRANDS = [
 {"t":"Sweater weather","g":"EBORYARNFIDHAITUMEPUEVRNUTSINAMPKCHEARFIAKCSDERR","w":[["AUTUMN",[12,19,14,15,16,23]],["CIDER",[33,39,44,45,46]],["SCARF",[43,42,36,37,38]],["HAYRIDE",[11,5,4,3,9,10,17]],["PUMPKIN",[18,24,30,31,32,27,28]],["RAKE",[47,40,41,35]],["HARVEST",[34,29,22,21,20,26,25]],["BONFIRE",[1,2,7,8,13,6,0]]]},
@@ -4057,11 +4076,13 @@ const freshState = () => ({
   v: 2, pid: PID,
   five: { guesses: [] },
   groups: { order: shuffle(PUZ.flatMap(g => g[1]), rng(DAY * 7919 + 13)), solved: [], history: [], tried: [], mistakes: 0 },
-  mini: { fill: Array(25).fill(""), el: 0, started: false, done: false, checked: false, wrong: [] },
+  mini: { r: MINI_R, fill: Array(25).fill(""), el: 0, started: false, done: false, checked: false, wrong: [] },
   strands: { g: SP.g, found: [], hints: [], bonus: [], el: 0, started: false, done: false }
 });
 // Fill in missing games, and start Strands over if its saved progress is from a different board layout.
-function fixGames(st) { const f = freshState(); GAMES.forEach(g => { if (!st[g] || (g === "strands" && st[g].g !== SP.g)) st[g] = f[g]; }); return st; }
+// Dec 15, 2026: the Mini had wrong down clues, so that day's Mini was cleared for everyone (Sam). r marks the restarted Mini.
+const MINI_R = KEY === "2026-12-15" ? 1 : 0;
+function fixGames(st) { const f = freshState(); GAMES.forEach(g => { if (!st[g] || (g === "strands" && st[g].g !== SP.g) || (g === "mini" && (st[g].r || 0) !== MINI_R)) st[g] = f[g]; }); return st; }
 // Every change goes to the server right away (one request at a time, latest state wins), so
 // leaving the app or switching phones never loses progress.
 let syncBusy = false, syncDirty = false, syncRetry = null;
@@ -4086,6 +4107,7 @@ function gameRank(g, x) {
   if (g === "groups") return (((x.solved || []).length === 4 || x.mistakes >= 4) ? 1000 : 0) + (x.history || []).length;
   if (g === "strands" && x.g !== SP.g) return -1; // progress on an old layout of this board
   const done = x.done ? 1e9 : 0, el = Number(x.el) || 0;
+  if (g === "mini" && (x.r || 0) !== MINI_R) return -1;
   if (g === "mini") return done + (x.fill || []).filter(Boolean).length * 1e5 + (x.started ? 1 : 0) + el / 1e4;
   return done + ((x.found || []).length + (x.hints || []).length) * 1e5 + (x.started ? 1 : 0) + el / 1e4;
 }
@@ -5027,7 +5049,7 @@ function postStatus() {
 }
 function refreshPostLines() { const [ok, t] = postStatus(); document.querySelectorAll(".postline").forEach(p => { p.textContent = t; p.classList.toggle("ok", ok); }); }
 function setPost(s) { postState = s; refreshPostLines(); }
-function todayEntry() { const t = {}; if (fiveDone()) t.f = fiveSummary(); if (groupsDone()) t.g = groupsSummary(); if (S.mini.done) t.c = miniSummary(); if (S.strands.done) t.s = strandsSummary(); return t; }
+function todayEntry() { const t = {}; if (fiveDone()) t.f = fiveSummary(); if (groupsDone()) t.g = groupsSummary(); if (S.mini.done) { t.c = miniSummary(); if (MINI_R) t.c.r = MINI_R; } if (S.strands.done) t.s = strandsSummary(); return t; }
 function pushResult() {
   if (!me) { setPost("noname"); return; }
   const entry = todayEntry();
@@ -5060,7 +5082,7 @@ function lockFromBoard(t) {
   let changed = false;
   if (t.f && !fiveDone()) { S.five.locked = { w: !!t.f.w, n: t.f.n, rows: t.f.rows.slice() }; current = ""; changed = true; }
   if (t.g && !groupsDone()) { S.groups.history = t.g.rows.slice(); S.groups.mistakes = t.g.w ? t.g.m : 4; S.groups.solved = t.g.w ? [0, 1, 2, 3] : []; sel.clear(); changed = true; }
-  if (t.c && !S.mini.done) { TM.mini.start = null; Object.assign(S.mini, { started: true, done: true, el: t.c.t, checked: !!t.c.k, fill: SOL.map(x => x || ""), wrong: [] }); changed = true; }
+  if (t.c && !S.mini.done && !MINI_R) { TM.mini.start = null; Object.assign(S.mini, { started: true, done: true, el: t.c.t, checked: !!t.c.k, fill: SOL.map(x => x || ""), wrong: [] }); changed = true; }
   if (t.s && !S.strands.done) { TM.strands.start = null; Object.assign(S.strands, { started: true, done: true, el: t.s.t, found: STW.map((x, k) => k), hints: STW.map((x, k) => k).slice(0, t.s.h || 0) }); stPath = []; changed = true; }
   if (changed) { save(); colorKeyboard(); renderBoard(); renderGroups(); show(active); }
 }
