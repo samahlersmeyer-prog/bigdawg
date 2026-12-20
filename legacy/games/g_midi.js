@@ -952,6 +952,25 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
     }, cfg.def || {}));
   }
   make(7, {});
+  make(5, {
+    puz: function puz() {
+      return {
+        g: "#MALLVOGUEEVENTRINGSBETS#",
+        a: ["Where Santa holds court in December", "Madonna hit with the arm moves", "Hurdles or high jump, say", "Wedding day swap", "\"All ___ are off!\""],
+        d: ["\"Elf\" or \"Home Alone\"", "007, for one", "Pair that fills up when you inhale", "Gives the green light to", "Run, jump or bark"]
+      };
+    },
+    rk: function rk() {
+      return "bdd:den:bmini:" + KEY + ":" + (me ? me.id : "");
+    },
+    def: {
+      key: "bmini",
+      name: "Bonus Mini",
+      icon: "🎁",
+      blurb: "A one-time extra Mini. Here through Monday.",
+      how: "A bonus 5×5 Mini, the same for everyone, here through Monday only. Tap a square to pick it; tap it again to switch between Across and Down. Check marks wrong squares red but costs 150 points. Score: 700 for solving plus up to 300 for speed."
+    }
+  });
   var face = function face() {
     return typeof stats !== "undefined" && stats && stats.lastFace || null;
   };

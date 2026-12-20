@@ -170,6 +170,13 @@
   }, cfg.def || {}));
   }
   make(7, {});
+  // Bonus Mini (Dec 20-21, 2026): a fresh 5x5 built for the RP/Wemily face-off, given to everyone once RP won outright.
+  make(5, { puz: () => ({ g: "#MALLVOGUEEVENTRINGSBETS#",
+    a: ["Where Santa holds court in December", "Madonna hit with the arm moves", "Hurdles or high jump, say", "Wedding day swap", "\"All ___ are off!\""],
+    d: ["\"Elf\" or \"Home Alone\"", "007, for one", "Pair that fills up when you inhale", "Gives the green light to", "Run, jump or bark"] }), // downs in number order: MOVIE AGENT LUNGS LETS VERB
+    rk: () => "bdd:den:bmini:" + KEY + ":" + (me ? me.id : ""),
+    def: { key: "bmini", name: "Bonus Mini", icon: "🎁", blurb: "A one-time extra Mini. Here through Monday.",
+      how: "A bonus 5×5 Mini, the same for everyone, here through Monday only. Tap a square to pick it; tap it again to switch between Across and Down. Check marks wrong squares red but costs 150 points. Score: 700 for solving plus up to 300 for speed." } });
   // Weekly face-off: an old Mini (played 2+ months ago), the same one for everyone tied that week.
   const face = () => (typeof stats !== "undefined" && stats && stats.lastFace) || null;
   make(5, { race: true,

@@ -936,6 +936,7 @@ var ARC_BLURB = {
 };
 var ARC_ORDER = ["unfair", "pede", "cube", "sgroups", "hive", "pips", "sudoku", "euchre", "crib", "crazy", "sevens", "rummy", "skipbo", "solitaire", "topdogs", "leash", "boneball", "mahjong", "party", "pupman", "pupshot", "blumji", "squad", "dig", "mjrush", "mjzen", "trap", "dash", "zoomies", "snake", "fetch", "mad", "drive", "hop", "blocks", "cross", "harvest", "td", "dvz", "pop", "trail", "putt", "putt18", "smash", "jump", "drip", "retro", "seven", "duck", "derby", "dawgball", "kickret", "fg", "hoops", "pks", "tennis", "volley", "punch", "airhockey", "golf", "golf18", "archery", "darts", "bowl", "pool", "swim", "shred"];
 var FRESH = {
+  bmini: ["new", "2026-12-20"],
   retro: ["new", "2026-12-06"],
   digd: ["new", "2026-12-03"],
   hook: ["upd", "2026-11-26"],
@@ -1058,11 +1059,13 @@ function renderArcSub() {
 }
 var FEUD_END = "2026-11-28",
   FEUD_ON = KEY <= FEUD_END;
+var BONUS_END = "2026-12-21",
+  BONUS_ON = KEY <= BONUS_END;
 var DEN_SECTIONS = [{
   icon: "✏️",
   name: "Words",
   sub: "Crosswords, chains and word hunts.",
-  keys: (FEUD_ON ? ["feud"] : []).concat(["scapes", "links", "guess", "digd", "hive", "waffle", "midi", "sgroups"])
+  keys: (FEUD_ON ? ["feud"] : []).concat(BONUS_ON ? ["bmini"] : [], ["scapes", "links", "guess", "digd", "hive", "waffle", "midi", "sgroups"])
 }, {
   icon: "🧩",
   name: "Logic",
@@ -3956,6 +3959,17 @@ defGameMeta([{
   "how": "Hold and drag anywhere to run: your dawg follows your finger. The big shadow on the sand shows where the ball will land, so get under it. Tap when the ball reaches your head to BUMP it to your pup. The pup sets it up by the net: tap to jump and SPIKE (hit it at the top of your jump). Tap to serve. Rally scoring, first to 11. Points x100, +500 for a win, +25 per spike kill.",
   "cat": "sports",
   "max": 9999
+}]);
+if (BONUS_ON) defGameMeta([{
+  file: "g_midi.js",
+  key: "bmini",
+  name: "Bonus Mini",
+  icon: "🎁",
+  blurb: "A one-time extra Mini. Here through Monday.",
+  how: "A bonus 5×5 Mini, the same for everyone, here through Monday only. Tap a square to pick it; tap it again to switch between Across and Down. Check marks wrong squares red but costs 150 points. Score: 700 for solving plus up to 300 for speed.",
+  cat: "den",
+  puzzle: true,
+  max: 1000
 }]);
 if (FEUD_ON) defGameMeta([{
   file: "g_feud.js",

@@ -1,6 +1,6 @@
 // Big Dawg Daily service worker: opens instantly from the phone, updates quietly in the background.
-const V = "bdd-fd92cb30b6";
-const SHELL = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./styles.css?v=97606e53b2", "./js/data.js?v=549bf20c25", "./js/core.js?v=51000ded40", "./js/daily.js?v=7774df60f1", "./js/social.js?v=00d75d44d7", "./js/arcade.js?v=75cff42e4b", "./js/boot.js?v=02efb63a08"];
+const V = "bdd-fa0ffc1ba6";
+const SHELL = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./styles.css?v=97606e53b2", "./js/data.js?v=549bf20c25", "./js/core.js?v=51000ded40", "./js/daily.js?v=7774df60f1", "./js/social.js?v=00d75d44d7", "./js/arcade.js?v=077555a23a", "./js/boot.js?v=02efb63a08"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== V + "-fonts" && !k.endsWith("-fonts")).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
