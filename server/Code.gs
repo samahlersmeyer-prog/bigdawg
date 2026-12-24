@@ -1334,19 +1334,22 @@ function tabValues_(tag, getSheet, cols) {
 // someone who has sent their own for that day, so nobody can peek before playing.
 const DIG_HEADERS = ['date', 'playerId', 'answers', 'at'];
 function digSheet_() { return tabSheet_('Dig', DIG_HEADERS, 'A:C'); }
-function sendDig(id, dateKey, answers) {
+function sendDig(id, dateKey, answers, tried) {
   id = cleanId_(id); dateKey = cleanDate_(dateKey);
   if (!Array.isArray(answers) || answers.length !== 7) throw new Error('Send all 7 answers.');
   // no leading = + - @, so a Sheet never reads an answer as a formula; | separates them
-  const a = answers.map(x => String(x || '').replace(/[<>|]/g, '').replace(/\s+/g, ' ').trim().replace(/^[=+\-@\s]+/, '').slice(0, 40));
+  const clean = x => String(x || '').replace(/[<>|]/g, '').replace(/\s+/g, ' ').trim().replace(/^[=+\-@\s]+/, '').slice(0, 40);
+  const a = answers.map(clean);
+  // what they typed that wasn't on the list ("3:answer"), for topping up the bank; only Sam sees this column
+  const t = (Array.isArray(tried) ? tried : []).slice(0, 14).map(clean).filter(Boolean).join(' ; ');
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     if (!readPlayers_().some(p => p.id === id)) throw new Error('Unknown player.');
     const rows = tabValues_('dig', digSheet_, DIG_HEADERS.length);
     if (!rows.some(r => asDateKey_(r[0], tz_()) === dateKey && String(r[1]) === id)) {
       const sh = digSheet_(), r = sh.getLastRow() + 1;
-      sh.getRange(r, 1, 1, 3).setNumberFormat('@');
-      sh.getRange(r, 1, 1, 4).setValues([[dateKey, id, a.join('|'), new Date()]]);
+      sh.getRange(r, 1, 1, 3).setNumberFormat('@'); sh.getRange(r, 5).setNumberFormat('@');
+      sh.getRange(r, 1, 1, 5).setValues([[dateKey, id, a.join('|'), new Date(), t]]);
     }
   } finally { lock.releaseLock(); }
   return getDig(id, dateKey);
