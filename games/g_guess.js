@@ -78,14 +78,15 @@
     sc.forEach(p => { R[p[0]] = 1 + sc.filter(q => q[1] > p[1]).length; });
     return R;
   }
-  const HINT_AT = 7; // one free hint shows after this many misses
+  const HINT_AT = 7, LETTER_AT = 11; // one free hint shows after 7 misses, the first letter after 11
   const rowOf = (s, n) => s.cat.items.find(x => x[0] === n);
   // The hint names something about the answer that none of your guesses has matched yet.
   function hintOf(s) {
     if (s.done || s.guesses.length < HINT_AT) return "";
     const A = rowOf(s, s.ans), hs = s.cat.hints(A), got = i => s.guesses.some(g => s.cat.clues(A, rowOf(s, g))[i][2]);
     const i = hs.findIndex((h, i) => !got(i));
-    return hs[i < 0 ? hs.length - 1 : i];
+    // TV and Movies days were ending in a miss for 1 player in 4, so the last few guesses also get the first letter.
+    return hs[i < 0 ? hs.length - 1 : i] + (s.guesses.length >= LETTER_AT ? ` · starts with "${s.ans.replace(/^The /, "")[0]}"` : "");
   }
   const rk = () => "bdd:den:guess:" + KEY + ":" + (me ? me.id : "");
   const rr = (c, x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
@@ -96,7 +97,7 @@
   defGame({
     key: "guess", name: "Guess", icon: "🔍", max: 1000, cat: "den", puzzle: true,
     blurb: "Daily: hot or cold? Find the pick.",
-    how: "Every day there's a hidden pick from a category: TV Shows, Movies, Animals or Pro Teams (it rotates). Start typing and tap a match to guess. Under each guess are its clues: ✓ means the answer shares it (same genre, same network, same league), ✗ means it doesn't, for movies and shows, \"tags\" names something they have in common (like adventure or Pixar), and things like \"4–9 yrs later\", \"bigger\" or \"~300 mi NE\" tell you which way the answer is from that guess. The number is how close the guess is, ranked against everything in the list: #1 is the answer, and lower is warmer. Things that are exactly as close share a number. Miss 7 and you get one free hint. All your guesses are listed closest first. 15 guesses, one game a day. Score: 1000 for getting it in one, 50 less for each extra guess. Miss it and you get up to 200 for how close you got.",
+    how: "Every day there's a hidden pick from a category: TV Shows, Movies, Animals or Pro Teams (it rotates). Start typing and tap a match to guess. Under each guess are its clues: ✓ means the answer shares it (same genre, same network, same league), ✗ means it doesn't, for movies and shows, \"tags\" names something they have in common (like adventure or Pixar), and things like \"4–9 yrs later\", \"bigger\" or \"~300 mi NE\" tell you which way the answer is from that guess. The number is how close the guess is, ranked against everything in the list: #1 is the answer, and lower is warmer. Things that are exactly as close share a number. Miss 7 and you get one free hint; miss 11 and you get the first letter too. All your guesses are listed closest first. 15 guesses, one game a day. Score: 1000 for getting it in one, 50 less for each extra guess. Miss it and you get up to 200 for how close you got.",
     reset(G) {
       const t = today(), s = G.s = { cat: t.cat, ans: t.ans, R: ranks(t.cat, t.ans), typed: "", msg: "", msgT: 0, btns: [], postT: 0, scroll: 0 };
       const r = store.get(rk());

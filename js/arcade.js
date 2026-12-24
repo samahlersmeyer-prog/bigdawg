@@ -418,8 +418,8 @@ const FEUD_END = "2026-11-28", FEUD_ON = KEY <= FEUD_END;
 // Bonus Mini: a one-off 5x5 in games/g_midi.js (key bmini), shown through BONUS_END only.
 const BONUS_END = "2026-12-21", BONUS_ON = KEY <= BONUS_END;
 const DEN_SECTIONS = [
-  { icon: "✏️", name: "Words", sub: "Crosswords, chains and word hunts.", keys: (FEUD_ON ? ["feud"] : []).concat(BONUS_ON ? ["bmini"] : [], ["scapes", "links", "guess", "digd", "hive", "waffle", "midi", "sgroups"]) },
-  { icon: "🧩", name: "Logic", sub: "Numbers, grids and paths.", compact: true, keys: ["leash", "topdogs", "mahjong", "sudoku", "boneball", "pips"] }
+  { icon: "✏️", name: "Words", sub: "Crosswords, chains and word hunts.", keys: (FEUD_ON ? ["feud"] : []).concat(BONUS_ON ? ["bmini"] : [], ["links", "scapes", "digd", "waffle", "midi", "guess", "sgroups", "hive"]) },
+  { icon: "🧩", name: "Logic", sub: "Numbers, grids and paths.", compact: true, keys: ["leash", "topdogs", "mahjong", "pips", "sudoku", "boneball"] }
 ];
 const DEN_PUZ = DEN_SECTIONS.flatMap(g => g.keys);
 function denRec(k, d) { return me ? store.get("bdd:den:" + k + ":" + KEY + (d === undefined ? "" : ":" + d) + ":" + me.id) : null; }

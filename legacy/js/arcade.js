@@ -1065,13 +1065,13 @@ var DEN_SECTIONS = [{
   icon: "✏️",
   name: "Words",
   sub: "Crosswords, chains and word hunts.",
-  keys: (FEUD_ON ? ["feud"] : []).concat(BONUS_ON ? ["bmini"] : [], ["scapes", "links", "guess", "digd", "hive", "waffle", "midi", "sgroups"])
+  keys: (FEUD_ON ? ["feud"] : []).concat(BONUS_ON ? ["bmini"] : [], ["links", "scapes", "digd", "waffle", "midi", "guess", "sgroups", "hive"])
 }, {
   icon: "🧩",
   name: "Logic",
   sub: "Numbers, grids and paths.",
   compact: true,
-  keys: ["leash", "topdogs", "mahjong", "sudoku", "boneball", "pips"]
+  keys: ["leash", "topdogs", "mahjong", "pips", "sudoku", "boneball"]
 }];
 var DEN_PUZ = DEN_SECTIONS.flatMap(function (g) {
   return g.keys;
