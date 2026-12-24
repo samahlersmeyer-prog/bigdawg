@@ -428,7 +428,8 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
     });
     return R;
   }
-  var HINT_AT = 7;
+  var HINT_AT = 7,
+    LETTER_AT = 11;
   var rowOf = function rowOf(s, n) {
     return s.cat.items.find(function (x) {
       return x[0] === n;
@@ -446,7 +447,7 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
     var i = hs.findIndex(function (h, i) {
       return !got(i);
     });
-    return hs[i < 0 ? hs.length - 1 : i];
+    return hs[i < 0 ? hs.length - 1 : i] + (s.guesses.length >= LETTER_AT ? " \xB7 starts with \"".concat(s.ans.replace(/^The /, "")[0], "\"") : "");
   }
   var rk = function rk() {
     return "bdd:den:guess:" + KEY + ":" + (me ? me.id : "");
@@ -472,7 +473,7 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
     cat: "den",
     puzzle: true,
     blurb: "Daily: hot or cold? Find the pick.",
-    how: "Every day there's a hidden pick from a category: TV Shows, Movies, Animals or Pro Teams (it rotates). Start typing and tap a match to guess. Under each guess are its clues: ✓ means the answer shares it (same genre, same network, same league), ✗ means it doesn't, for movies and shows, \"tags\" names something they have in common (like adventure or Pixar), and things like \"4–9 yrs later\", \"bigger\" or \"~300 mi NE\" tell you which way the answer is from that guess. The number is how close the guess is, ranked against everything in the list: #1 is the answer, and lower is warmer. Things that are exactly as close share a number. Miss 7 and you get one free hint. All your guesses are listed closest first. 15 guesses, one game a day. Score: 1000 for getting it in one, 50 less for each extra guess. Miss it and you get up to 200 for how close you got.",
+    how: "Every day there's a hidden pick from a category: TV Shows, Movies, Animals or Pro Teams (it rotates). Start typing and tap a match to guess. Under each guess are its clues: ✓ means the answer shares it (same genre, same network, same league), ✗ means it doesn't, for movies and shows, \"tags\" names something they have in common (like adventure or Pixar), and things like \"4–9 yrs later\", \"bigger\" or \"~300 mi NE\" tell you which way the answer is from that guess. The number is how close the guess is, ranked against everything in the list: #1 is the answer, and lower is warmer. Things that are exactly as close share a number. Miss 7 and you get one free hint; miss 11 and you get the first letter too. All your guesses are listed closest first. 15 guesses, one game a day. Score: 1000 for getting it in one, 50 less for each extra guess. Miss it and you get up to 200 for how close you got.",
     reset: function reset(G) {
       var t = today(),
         s = G.s = {
