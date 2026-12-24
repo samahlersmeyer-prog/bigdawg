@@ -61,6 +61,16 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
+// Dec 24, 2026 only: Sam played on another player's sign-in and the result was moved to him in the Sheet. Drop this
+// device's saved copy of that exact run once, so it can't post itself back. Safe to delete after today.
+if (!store.get("bdd:fix1224")) {
+  try {
+    Object.keys(localStorage).filter(k => k.indexOf("bdd2:2026-12-24:") === 0).forEach(k => {
+      const x = store.get(k);
+      if (x && x.mini && x.mini.done && Math.abs(x.mini.el - 53.331) < 1e-6 && x.strands && Math.abs(x.strands.el - 42.361) < 1e-6) { store.del(k); store.set("bdd:fix1224", 1); }
+    });
+  } catch (e) {}
+}
 const hasServer = () => !!(window.google && google.script && google.script.run);
 // When the page is hosted outside Google (GitHub Pages), it talks to the script's JSON API instead.
 const FAST_URL = "https://samahlersmeyer-prog.github.io/bigdawg/".indexOf("__") === 0 ? "" : "https://samahlersmeyer-prog.github.io/bigdawg/"; // the GitHub Pages copy, once it exists

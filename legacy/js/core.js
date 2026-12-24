@@ -144,6 +144,19 @@ var store = {
     } catch (e) {}
   }
 };
+if (!store.get("bdd:fix1224")) {
+  try {
+    Object.keys(localStorage).filter(function (k) {
+      return k.indexOf("bdd2:2026-12-24:") === 0;
+    }).forEach(function (k) {
+      var x = store.get(k);
+      if (x && x.mini && x.mini.done && Math.abs(x.mini.el - 53.331) < 1e-6 && x.strands && Math.abs(x.strands.el - 42.361) < 1e-6) {
+        store.del(k);
+        store.set("bdd:fix1224", 1);
+      }
+    });
+  } catch (e) {}
+}
 var hasServer = function hasServer() {
   return !!(window.google && google.script && google.script.run);
 };
