@@ -449,6 +449,34 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
     "g": "##NOT###CONES#CATEREROVA#MAYWEBSITE#SLATS###EWE##",
     "a": ["No", "Ice cream holders", "Party food provider", "Eggs", "Can", "Online site", "Blinds pieces", "Lamb's mom"],
     "d": ["Remarkable", "Uno", "Wood eater", "Caverns", "Chairs", "Milk source", "Grain", "Caught sight of"]
+  }, {
+    "g": "FLEW###ROTOR##ECHOED#TAN#TEA#LINING##CURSE###TEES",
+    "a": ["Went by plane", "Helicopter's spinning blade", "Bounced back, as a shout in a canyon", "Beach vacation souvenir", "Drink that can be sweet or iced", "Silver ___ (bright side)", "Bad luck spell", "Golf ball pegs"],
+    "d": ["Worry", "From around here", "Like food from a certain culture", "Try to win over", "Stop working for good", "Thick, like fog", "A really long time", "Acorn or pecan"]
+  }, {
+    "g": "###RUBY##MAPLE#DENTALFAN#AMPINTAKE#SCOPE##HERE###",
+    "a": ["Red gem", "Leaf on Canada's flag", "Kind of floss", "Person in the stands", "Guitarist's loud box", "Air ___ (engine part)", "Hunter's rifle sight", "Roll call answer"],
+    "d": ["Took off on foot", "Quick on the ___ (fast learner)", "Point the finger at", "Sound from a puppy whose tail got stepped on", "Wise guide for a rookie", "Waltz or tango", "Friday fry food", "Gorilla, for one"]
+  }, {
+    "g": "CHEW###HOLES##APIECE#PET#RAW#DEBATE##SUPER###GENE",
+    "a": ["What you do to gum", "A golf course has 18", "Per person, as in \"two cookies ___\"", "Dog or cat", "Uncooked", "Argue, with rules and a moderator", "Better than great", "Bit of DNA passed down from your parents"],
+    "d": ["Dry out and crack, as lips", "Kept your fingers crossed", "The very best of the best", "Tiny, to a Scot", "Skinned-knee injury", "Finished off, as leftovers", "\"The Way We ___\"", "Ant or beetle"]
+  }, {
+    "g": "###BASK##COLON#TUXEDONOR#RATORBITS#USERS##NODE###",
+    "a": ["Soak up the sun", "Two dots in 7:30", "Groom's suit", "Neither here ___ there", "Sewer rodent", "Circles the Earth", "People with logins", "Point where lines meet in a network"],
+    "d": ["Cardboard container", "Phone warnings", "Cokes and Sprites", "Shoelace tangle", "Reined in", "Body minus head, arms and legs", "Person, place or thing", "Anger"]
+  }, {
+    "g": "DRAB###ROPES##APPEAL#GEL#TAR#DESIRE##SURGE###BEEF",
+    "a": ["Dull and colorless", "Cowboys' lassos", "Ask a higher court to take another look", "Hair goop", "Sticky black road stuff", "Really want", "Sudden rush of power", "Burger meat"],
+    "d": ["Kind of race on a straight strip", "Tied up, as a calf", "Orchard pickings", "Honey maker", "Humor that pokes fun, like The Onion", "Size between medium and XL", "Coral home for fish", "Player off the bench"]
+  }, {
+    "g": "###DIRT##TAMER#SIMPLELAP#OAKOUTCRY#SCOOT##SEED###",
+    "a": ["Infield surface", "Lion ___ (circus job)", "Easy as pie", "Once around the track", "Tree that drops acorns", "Loud public protest", "___ over (make room)", "Sunflower snack, singular"],
+    "d": ["Beaver's building project", "Bring in from another country", "Race with a baton", "Star ___ (Captain Kirk's show)", "Walk so nobody hears", "Marinara or alfredo", "Mark in the wrong column of the standings", "Cape ___, Massachusetts"]
+  }, {
+    "g": "RUBS###INEPT##CIGARS#HOG#AID#NEBULA##DIMLY###BAYS",
+    "a": ["Massages", "Clumsy and unskilled", "Stogies", "Barnyard pig", "First ___ kit", "Glowing cloud in space", "How a weak bulb shines", "Howls at the moon"],
+    "d": ["Rolling in dough", "Workers' group", "Pleaded", "Place for a massage and a facial", "Kind of ER center", "Goofy", "There are seven in a week", "Baby's mealtime wear"]
   }];
   function make(N, cfg) {
     var dayN = function dayN() {
