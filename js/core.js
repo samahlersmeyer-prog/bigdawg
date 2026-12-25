@@ -61,13 +61,13 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
-// Dec 24, 2026 only: Sam played on another player's sign-in and the result was moved to him in the Sheet. Drop this
+// Dec 25, 2026 only (also done Dec 24): Sam played on another player's sign-in and the result was moved to him in the Sheet. Drop this
 // device's saved copy of that exact run once, so it can't post itself back. Safe to delete after today.
-if (!store.get("bdd:fix1224")) {
+if (!store.get("bdd:fix1225")) {
   try {
-    Object.keys(localStorage).filter(k => k.indexOf("bdd2:2026-12-24:") === 0).forEach(k => {
+    Object.keys(localStorage).filter(k => k.indexOf("bdd2:2026-12-25:") === 0).forEach(k => {
       const x = store.get(k);
-      if (x && x.mini && x.mini.done && Math.abs(x.mini.el - 53.331) < 1e-6 && x.strands && Math.abs(x.strands.el - 42.361) < 1e-6) { store.del(k); store.set("bdd:fix1224", 1); }
+      if (x && x.mini && x.mini.done && Math.abs(x.mini.el - 67.633) < 1e-6 && x.strands && Math.abs(x.strands.el - 36.702) < 1e-6) { store.del(k); store.set("bdd:fix1225", 1); }
     });
   } catch (e) {}
 }
