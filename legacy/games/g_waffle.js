@@ -77,7 +77,9 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
     cat: "den",
     puzzle: true,
     blurb: "Daily: swap letters, fix six words.",
-    how: "The waffle holds six five-letter words: three across and three down. Every letter is already on the board, just in the wrong spots. Tap a tile, then tap another to swap them. Green means right letter, right spot (it locks). Yellow means that letter belongs somewhere else in its row or column (tiles where words cross count for both). Gray means it's not in that row or column. Every board can be solved in 10 swaps and you get 15; each swap you have left when you finish is a star, up to 5. One board a day. Score: 500 for solving plus 100 per star. Run out of swaps and you get 10 per green tile.",
+    get how() {
+      return "The waffle holds six five-letter words: three across and three down. Every letter is already on the board, just in the wrong spots. Tap a tile, then tap another to swap them. ".concat(cbOn() ? "Orange" : "Green", " means right letter, right spot (it locks). ").concat(cbOn() ? "Blue" : "Yellow", " means that letter belongs somewhere else in its row or column (tiles where words cross count for both). Gray means it's not in that row or column. Every board can be solved in 10 swaps and you get 15; each swap you have left when you finish is a star, up to 5. One board a day. Score: 500 for solving plus 100 per star. Run out of swaps and you get 10 per ").concat(cbOn() ? "orange" : "green", " tile.");
+    },
     reset: function reset(G) {
       var _PUZ$pIdx = _slicedToArray(PUZ[pIdx()], 2),
         sol = _PUZ$pIdx[0],
@@ -123,7 +125,7 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
         st = stars(s);
       var sq = [0, 1, 2, 3, 4].map(function (r) {
         return [0, 1, 2, 3, 4].map(function (c) {
-          return at[r * 5 + c] === undefined ? "⬜" : col[at[r * 5 + c]] === 2 ? "🟩" : col[at[r * 5 + c]] === 1 ? "🟨" : "⬛";
+          return at[r * 5 + c] === undefined ? "⬜" : col[at[r * 5 + c]] === 2 ? em("g") : col[at[r * 5 + c]] === 1 ? em("y") : "⬛";
         }).join("");
       }).join("\n");
       return {
@@ -217,14 +219,14 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
           ox = x + (ts - w) / 2,
           oy = y + (ts - w) / 2;
         rr(c, ox, oy, w, w, ts * 0.16);
-        c.fillStyle = k === 2 ? "#6fb05c" : k === 1 ? "#e9ba3a" : dk ? "#5a5a5e" : "#dcdcd7";
+        c.fillStyle = k === 2 ? cbOn() ? "#f5793a" : "#6fb05c" : k === 1 ? cbOn() ? "#85c0f9" : "#e9ba3a" : dk ? "#5a5a5e" : "#dcdcd7";
         c.fill();
         if (i === s.sel) {
           c.lineWidth = 4;
           c.strokeStyle = "#ff5c8a";
           c.stroke();
         }
-        c.fillStyle = k ? "#fff" : dk ? "#fff" : "#121213";
+        c.fillStyle = k ? cbOn() ? "#121213" : "#fff" : dk ? "#fff" : "#121213";
         c.font = "800 ".concat(Math.round(ts * 0.52), "px ").concat(G.UI);
         c.fillText(show[i], x + ts / 2, y + ts / 2 + 2);
         if (!s.done && k !== 2) s.btns.push({

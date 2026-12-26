@@ -1070,7 +1070,7 @@ function statsBlock(s, mine, name) {
     const dt = new Date(f.d + "T12:00:00"); g.appendChild(el("small", "pst-day", dt.toLocaleDateString(undefined, { weekday: "short" })));
     ["f", "g", "s", "c"].forEach(k => g.appendChild(el("i", "pst-sq " + col(f[k]))));
   });
-  form.appendChild(g); form.appendChild(el("p", "sub pst-key", "🟩 great · 🟨 got it (more guesses, mistakes, hints or Check) · ⬛ missed · blank = didn't play"));
+  form.appendChild(g); form.appendChild(el("p", "sub pst-key", `${em("g")} great · ${em("y")} got it (more guesses, mistakes, hints or Check) · ⬛ missed · blank = didn't play`));
   box.appendChild(form);
   return box;
 }
@@ -1163,5 +1163,7 @@ document.addEventListener("click", e => {
 });
 $("opt-fx").checked = fxOn();
 $("opt-fx").addEventListener("change", e => { store.set("bdd:fx", e.target.checked ? 1 : 0); if (e.target.checked) { chime("pop"); confetti(30); } });
+$("opt-cb").checked = cbOn();
+$("opt-cb").addEventListener("change", e => { store.set("bdd:cb", e.target.checked ? 1 : 0); document.documentElement.classList.toggle("cb", cbOn()); });
 
 

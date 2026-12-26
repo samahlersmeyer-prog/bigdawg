@@ -700,11 +700,13 @@ function openHelp(game) {
   }
   openModal(nodes);
 }
-const EM = { g: "🟩", y: "🟨", x: "⬛" };
+const cbOn = () => store.get("bdd:cb") === 1;
+document.documentElement.classList.toggle("cb", cbOn());
+const em = e => e === "x" ? "⬛" : cbOn() ? (e === "g" ? "🟧" : "🟦") : e === "g" ? "🟩" : "🟨";
 const GEM = ["🟨", "🟩", "🟦", "🟪"];
 function shareText() {
   const lines = [`Big Dawg Daily No. ${NUM}`];
-  if (fiveDone()) { lines.push("", `Five ${fiveWon() ? fiveN() : "X"}/6`); fiveRows().forEach(r => lines.push([...r].map(e => EM[e]).join(""))); }
+  if (fiveDone()) { lines.push("", `Five ${fiveWon() ? fiveN() : "X"}/6`); fiveRows().forEach(r => lines.push([...r].map(em).join(""))); }
   if (groupsDone()) { lines.push("", `Groups ${groupsWon() ? (S.groups.mistakes === 0 ? "perfect" : S.groups.mistakes + " mistake" + (S.groups.mistakes === 1 ? "" : "s")) : "X"}`); S.groups.history.forEach(r => lines.push([...r].map(l => GEM[+l]).join(""))); }
   if (S.strands.done) lines.push("", `Strands ${fmtTime(S.strands.el)}${S.strands.hints.length ? ` (${S.strands.hints.length} hint${S.strands.hints.length > 1 ? "s" : ""})` : ""}`);
   if (S.mini.done) lines.push("", `Mini ${fmtTime(S.mini.el)}${S.mini.checked ? "*" : ""}`);

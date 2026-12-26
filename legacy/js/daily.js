@@ -1558,10 +1558,12 @@ function openHelp(game) {
   }
   openModal(nodes);
 }
-var EM = {
-  g: "🟩",
-  y: "🟨",
-  x: "⬛"
+var cbOn = function cbOn() {
+  return store.get("bdd:cb") === 1;
+};
+document.documentElement.classList.toggle("cb", cbOn());
+var em = function em(e) {
+  return e === "x" ? "⬛" : cbOn() ? e === "g" ? "🟧" : "🟦" : e === "g" ? "🟩" : "🟨";
 };
 var GEM = ["🟨", "🟩", "🟦", "🟪"];
 function shareText() {
@@ -1569,9 +1571,7 @@ function shareText() {
   if (fiveDone()) {
     lines.push("", "Five ".concat(fiveWon() ? fiveN() : "X", "/6"));
     fiveRows().forEach(function (r) {
-      return lines.push(_toConsumableArray(r).map(function (e) {
-        return EM[e];
-      }).join(""));
+      return lines.push(_toConsumableArray(r).map(em).join(""));
     });
   }
   if (groupsDone()) {

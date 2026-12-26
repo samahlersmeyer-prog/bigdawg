@@ -2395,7 +2395,7 @@ function statsBlock(s, mine, name) {
     });
   });
   form.appendChild(g);
-  form.appendChild(el("p", "sub pst-key", "🟩 great · 🟨 got it (more guesses, mistakes, hints or Check) · ⬛ missed · blank = didn't play"));
+  form.appendChild(el("p", "sub pst-key", "".concat(em("g"), " great \xB7 ").concat(em("y"), " got it (more guesses, mistakes, hints or Check) \xB7 \u2B1B missed \xB7 blank = didn't play")));
   box.appendChild(form);
   return box;
 }
@@ -2620,4 +2620,9 @@ $("opt-fx").addEventListener("change", function (e) {
     chime("pop");
     confetti(30);
   }
+});
+$("opt-cb").checked = cbOn();
+$("opt-cb").addEventListener("change", function (e) {
+  store.set("bdd:cb", e.target.checked ? 1 : 0);
+  document.documentElement.classList.toggle("cb", cbOn());
 });
