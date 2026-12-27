@@ -906,7 +906,7 @@ function dailyHof(k, g) {
       });
       d.appendChild(ol);
     };
-    sect("Today", g.today || [], function (x) {
+    sect("Today", (g.today || []).slice(0, 10), function (x) {
       return "".concat(x.n);
     }, "Nobody's played today yet.");
     sect("This week · best 5 days", g.week, function (x) {
@@ -1235,7 +1235,8 @@ function denToday() {
       return {
         id: x.id,
         name: x.name,
-        n: x.n
+        n: x.n,
+        at: x.at || Infinity
       };
     });
     var mine = myDenScore(k);
@@ -1246,7 +1247,8 @@ function denToday() {
       if (!m) list.push({
         id: me.id,
         name: me.name,
-        n: mine
+        n: mine,
+        at: Infinity
       });else m.n = Math.max(m.n, mine);
     }
     list.forEach(function (x) {
@@ -1254,23 +1256,34 @@ function denToday() {
       var better = list.filter(function (o) {
         return o.n > x.n;
       }).length;
-      (pts[x.id] = pts[x.id] || []).push([k, Math.max(1, 5 - better), better + 1]);
+      (pts[x.id] = pts[x.id] || []).push([k, Math.max(1, 5 - better), better + 1, x.at]);
     });
   });
   return Object.keys(pts).map(function (id) {
-    var p = pts[id].sort(function (a, b) {
-      return b[1] - a[1];
-    }).slice(0, 4);
+    var sum = function sum(l) {
+        return l.reduce(function (a, x) {
+          return a + x[1];
+        }, 0);
+      },
+      p = pts[id].sort(function (a, b) {
+        return b[1] - a[1] || (a[3] === b[3] ? 0 : a[3] < b[3] ? -1 : 1);
+      }).slice(0, 4);
     return {
       id: id,
       name: me && id === me.id ? me.name : names[id],
-      n: p.reduce(function (a, x) {
-        return a + x[1];
-      }, 0),
+      n: sum(p),
+      all: sum(pts[id]),
+      at: Math.max.apply(Math, _toConsumableArray(p.map(function (x) {
+        return x[3];
+      }))),
       picks: p
     };
   }).sort(function (a, b) {
-    return b.n - a.n;
+    return b.n - a.n || b.all - a.all || (a.at === b.at ? a.id < b.id ? -1 : 1 : a.at < b.at ? -1 : 1);
+  }).map(function (x, i) {
+    return Object.assign(x, {
+      pl: i + 1
+    });
   });
 }
 var ordinal = function ordinal(n) {
@@ -1309,9 +1322,10 @@ function renderDen4() {
   var foot = el("div", "d4-foot"),
     lead = list[0];
   if (mine) {
-    var pl = placeOf(list, me.id);
+    var pl = mine.pl,
+      next = list[1];
     foot.appendChild(el("span", "d4-rank" + (pl === 1 ? " top" : ""), "".concat(pl === 1 ? "👑 " : "").concat(ordinal(pl), " today \xB7 ").concat(mine.n, " pts")));
-    if (lead && lead.id !== me.id) foot.appendChild(el("span", "d4-lead", "".concat(lead.name, " leads with ").concat(lead.n)));else if (picks.length < 4) foot.appendChild(el("span", "d4-lead", "".concat(4 - picks.length, " more puzzle").concat(picks.length === 3 ? "" : "s", " can count")));
+    if (pl > 1 && lead.n === mine.n) foot.appendChild(el("span", "d4-lead", (lead.all > mine.all ? "".concat(lead.name, " has the tiebreak, ").concat(lead.all, " to ").concat(mine.all, ".") : "".concat(lead.name, " got there first.")) + " Play another to pass them."));else if (pl === 1 && next && next.n === mine.n) foot.appendChild(el("span", "d4-lead", mine.all > next.all ? "Tiebreak over ".concat(next.name, ", ").concat(mine.all, " to ").concat(next.all) : "Tied with ".concat(next.name, ", you got there first")));else if (pl > 1) foot.appendChild(el("span", "d4-lead", "".concat(lead.name, " leads with ").concat(lead.n)));else if (picks.length < 4) foot.appendChild(el("span", "d4-lead", "".concat(4 - picks.length, " more puzzle").concat(picks.length === 3 ? "" : "s", " can count")));
   } else foot.appendChild(el("span", "d4-lead", lead ? "".concat(lead.name, " leads with ").concat(lead.n, ". Play any puzzle to get on the board.") : "Nobody's on the board yet. Play any puzzle to start it."));
   if (stale) {
     foot.innerHTML = "";
@@ -1356,12 +1370,14 @@ function openDenBoard(tab) {
       var list = denToday();
       if (!list.length) ol.appendChild(el("li", "dim", "Nobody's on the board yet today."));
       list.forEach(function (x) {
-        var pl = placeOf(list, x.id);
-        ol.appendChild(row(pl, x.id, x.name, x.n, x.picks.map(function (p) {
+        var tied = list.some(function (y) {
+          return y !== x && y.n === x.n;
+        });
+        ol.appendChild(row(x.pl, x.id, x.name, x.n, (tied ? "Tiebreak ".concat(x.all, " \xB7 ") : "") + x.picks.map(function (p) {
           return denName(p[0]);
-        }).join(" · "), pl === 1));
+        }).join(" · "), x.pl === 1));
       });
-      body.appendChild(el("p", "sub d4-how", "Every Den puzzle ranks the crew: 5 points for 1st, 4 for 2nd, 3, 2, and 1 just for finishing. Your best 4 count, so pick your favorites."));
+      body.appendChild(el("p", "sub d4-how", "Every Den puzzle ranks the crew: 5 points for 1st, 4 for 2nd, 3, 2, and 1 just for finishing. Your best 4 count, so pick your favorites. One winner a day: if it's tied, the most points across every Den puzzle you played wins, so a 5th or 6th puzzle can break it. Still tied, first to finish their four wins."));
     } else if (tab === "week") {
       var _list = arcade && arcade.den && arcade.den.week || [];
       if (!_list.length) ol.appendChild(el("li", "dim", arcade && arcade.den ? "No Den points yet this week." : "Loading the week…"));
@@ -1407,7 +1423,7 @@ function den4Note(game) {
   var p = mine.picks.find(function (x) {
       return x[0] === game;
     }),
-    pl = placeOf(list, me.id);
+    pl = mine.pl;
   return (p ? "Den Four +".concat(p[1], " \xB7 ").concat(ordinal(p[2]), " on this one") : "Not in your Den Four yet") + " \xB7 ".concat(ordinal(pl), " today (").concat(mine.n, " pts)");
 }
 var DEN_PAIRS = {

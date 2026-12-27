@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Big Dawg Daily offline edition, built 2026-12-26 by tools/offline/build.mjs. Don't edit by hand. -->
+<!-- Big Dawg Daily offline edition, built 2026-12-27 by tools/offline/build.mjs. Don't edit by hand. -->
 <script>
 /* Big Dawg Daily OFFLINE: the scoreboard server runs inside this page and saves to this computer only. */
 (function () {
@@ -1286,7 +1286,7 @@ function getArcade(id, dateKey) {
     const rows = rowsAll.filter(r => (r.game || 'zoomies') === g);
     const all = bestBy(rows, g), week = bestBy(rows.filter(r => r.date >= ws && r.date <= dateKey), g);
     const mine = all.find(x => x.id === id);
-    games[g] = { week: week.slice(0, 10), all: all.slice(0, 10), myBest: mine ? mine.n : 0, today: DEN_DAILY[g] ? bestBy(rows.filter(r => r.date === dateKey), g).slice(0, 10) : undefined };
+    games[g] = { week: week.slice(0, 10), all: all.slice(0, 10), myBest: mine ? mine.n : 0, today: DEN_DAILY[g] ? denDayBoard_(bestBy(rows.filter(r => r.date === dateKey), g), rows, dateKey) : undefined };
     if (DEN_DAILY[g]) {
       // Daily Den puzzles: one go a day, so rank by the week (best 5 days, like the league) and by your average day, not one lucky best.
       const per = {}; rows.filter(r => r.date >= DEN_SINCE && r.date <= dateKey && r.best > 0).forEach(r => (per[r.id] = per[r.id] || {})[r.date] = Math.max((per[r.id] || {})[r.date] || 0, r.best));
@@ -1311,6 +1311,11 @@ function getArcade(id, dateKey) {
   });
   const z = games.zoomies;
   return { games: games, week: z.week, all: z.all, myBest: z.myBest, weekStart: ws, gotd: gotds.arcade, gotds: gotds, den: denFour_(rowsAll, names, dateKey, ws) };
+}
+// Everyone who played today (not a top 10: the Den tiebreak counts every point). at = the row's place in the tab, i.e. who posted first.
+function denDayBoard_(list, rows, dateKey) {
+  const at = {}; rows.forEach(r => { if (r.date === dateKey && r.best > 0 && !(at[r.id] <= r.row)) at[r.id] = r.row; });
+  return list.map(x => Object.assign(x, { at: at[x.id] }));
 }
 // Den Four: each Den daily ranks the crew that day (5 for 1st, 4, 3, 2, then 1 for finishing; ties share the higher
 // points), your best 4 count for the day, and the week is your best 5 days (like the league). Scales don't matter.
@@ -6522,7 +6527,7 @@ function dailyHof(k, g) {
       if (!list.length) ol.appendChild(el("li", "dim", empty));
       list.forEach((x, i) => { const rk = i + 1; const li = el("li", (rk === 1 ? "lead" : "") + (me && x.id === me.id ? " league-me" : "")); li.append(el("span", "rk", rk), el("span", "nm", x.name), el("span", "ct", fmt(x))); ol.appendChild(li); });
       d.appendChild(ol); };
-    sect("Today", g.today || [], x => `${x.n}`, "Nobody's played today yet.");
+    sect("Today", (g.today || []).slice(0, 10), x => `${x.n}`, "Nobody's played today yet.");
     sect("This week · best 5 days", g.week, x => `${x.n} · ${x.days}d`, "Nobody's played this week yet.");
     sect("All time · average day", g.all, x => x.days >= 5 ? `${x.n} avg · ${x.days}d` : `${x.n} avg · ${x.days}d (needs 5)`, "No scores yet.");
     const play = el("button", "pill solid", `Play ${ARC[k].name}`); play.dataset.play = k; d.appendChild(play);
@@ -6627,7 +6632,9 @@ function denIcon(k, px) {
 const denName = k => ARC[k] ? ARC[k].name.replace(/^The /, "") : k;
 // ---- Den Four: a chill, separate leaderboard for The Den ----
 // Each Den daily ranks the crew today (5 for 1st, 4, 3, 2, then 1 for finishing; ties share). Your best 4 count, so
-// nobody has to grind all of them and a Waffle-only player can still win the day. Server mirrors this in denFour_.
+// nobody has to grind all of them and a Waffle-only player can still win the day. Server mirrors the points in denFour_.
+// One winner a day (Sam, Dec 27, 2026): tied points go to the most points over every Den puzzle played (`all`), then to
+// whoever got their four in first (`at`, the last of their four rows in the Arcade tab). `pl` is the place, never shared.
 function myDenScore(k) {
   if (!me) return 0;
   if (k === "pips" || k === "sudoku") return Math.max(0, ...[0, 1, 2].map(d => { const r = denRec(k, d); return (r && r.done && r.score) || 0; }));
@@ -6636,13 +6643,14 @@ function myDenScore(k) {
 function denToday() {
   const pts = {}, names = {};
   DEN_PUZ.forEach(k => {
-    const list = ((arcade && arcade.games && arcade.games[k] && arcade.games[k].today) || []).map(x => ({ id: x.id, name: x.name, n: x.n }));
+    const list = ((arcade && arcade.games && arcade.games[k] && arcade.games[k].today) || []).map(x => ({ id: x.id, name: x.name, n: x.n, at: x.at || Infinity }));
     const mine = myDenScore(k);
-    if (me && mine > 0) { const m = list.find(x => x.id === me.id); if (!m) list.push({ id: me.id, name: me.name, n: mine }); else m.n = Math.max(m.n, mine); }
-    list.forEach(x => { names[x.id] = x.name; const better = list.filter(o => o.n > x.n).length; (pts[x.id] = pts[x.id] || []).push([k, Math.max(1, 5 - better), better + 1]); });
+    if (me && mine > 0) { const m = list.find(x => x.id === me.id); if (!m) list.push({ id: me.id, name: me.name, n: mine, at: Infinity }); else m.n = Math.max(m.n, mine); }
+    list.forEach(x => { names[x.id] = x.name; const better = list.filter(o => o.n > x.n).length; (pts[x.id] = pts[x.id] || []).push([k, Math.max(1, 5 - better), better + 1, x.at]); });
   });
-  return Object.keys(pts).map(id => { const p = pts[id].sort((a, b) => b[1] - a[1]).slice(0, 4); return { id, name: me && id === me.id ? me.name : names[id], n: p.reduce((a, x) => a + x[1], 0), picks: p }; })
-    .sort((a, b) => b.n - a.n);
+  return Object.keys(pts).map(id => { const sum = l => l.reduce((a, x) => a + x[1], 0), p = pts[id].sort((a, b) => b[1] - a[1] || (a[3] === b[3] ? 0 : a[3] < b[3] ? -1 : 1)).slice(0, 4); return { id, name: me && id === me.id ? me.name : names[id], n: sum(p), all: sum(pts[id]), at: Math.max(...p.map(x => x[3])), picks: p }; })
+    .sort((a, b) => b.n - a.n || b.all - a.all || (a.at === b.at ? (a.id < b.id ? -1 : 1) : a.at < b.at ? -1 : 1))
+    .map((x, i) => Object.assign(x, { pl: i + 1 }));
 }
 const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 const placeOf = (list, id) => { const x = list.find(y => y.id === id); return x ? list.filter(y => y.n > x.n).length + 1 : 0; };
@@ -6660,9 +6668,11 @@ function renderDen4() {
   box.appendChild(slots);
   const foot = el("div", "d4-foot"), lead = list[0];
   if (mine) {
-    const pl = placeOf(list, me.id);
+    const pl = mine.pl, next = list[1];
     foot.appendChild(el("span", "d4-rank" + (pl === 1 ? " top" : ""), `${pl === 1 ? "👑 " : ""}${ordinal(pl)} today · ${mine.n} pts`));
-    if (lead && lead.id !== me.id) foot.appendChild(el("span", "d4-lead", `${lead.name} leads with ${lead.n}`));
+    if (pl > 1 && lead.n === mine.n) foot.appendChild(el("span", "d4-lead", (lead.all > mine.all ? `${lead.name} has the tiebreak, ${lead.all} to ${mine.all}.` : `${lead.name} got there first.`) + " Play another to pass them."));
+    else if (pl === 1 && next && next.n === mine.n) foot.appendChild(el("span", "d4-lead", mine.all > next.all ? `Tiebreak over ${next.name}, ${mine.all} to ${next.all}` : `Tied with ${next.name}, you got there first`));
+    else if (pl > 1) foot.appendChild(el("span", "d4-lead", `${lead.name} leads with ${lead.n}`));
     else if (picks.length < 4) foot.appendChild(el("span", "d4-lead", `${4 - picks.length} more puzzle${picks.length === 3 ? "" : "s"} can count`));
   } else foot.appendChild(el("span", "d4-lead", lead ? `${lead.name} leads with ${lead.n}. Play any puzzle to get on the board.` : "Nobody's on the board yet. Play any puzzle to start it."));
   if (stale) { foot.innerHTML = ""; foot.appendChild(el("span", "d4-lead", "Updating the board…")); }
@@ -6681,8 +6691,8 @@ function openDenBoard(tab) {
     if (tab === "today") {
       const list = denToday();
       if (!list.length) ol.appendChild(el("li", "dim", "Nobody's on the board yet today."));
-      list.forEach(x => { const pl = placeOf(list, x.id); ol.appendChild(row(pl, x.id, x.name, x.n, x.picks.map(p => denName(p[0])).join(" · "), pl === 1)); });
-      body.appendChild(el("p", "sub d4-how", "Every Den puzzle ranks the crew: 5 points for 1st, 4 for 2nd, 3, 2, and 1 just for finishing. Your best 4 count, so pick your favorites."));
+      list.forEach(x => { const tied = list.some(y => y !== x && y.n === x.n); ol.appendChild(row(x.pl, x.id, x.name, x.n, (tied ? `Tiebreak ${x.all} · ` : "") + x.picks.map(p => denName(p[0])).join(" · "), x.pl === 1)); });
+      body.appendChild(el("p", "sub d4-how", "Every Den puzzle ranks the crew: 5 points for 1st, 4 for 2nd, 3, 2, and 1 just for finishing. Your best 4 count, so pick your favorites. One winner a day: if it's tied, the most points across every Den puzzle you played wins, so a 5th or 6th puzzle can break it. Still tied, first to finish their four wins."));
     } else if (tab === "week") {
       const list = (arcade && arcade.den && arcade.den.week) || [];
       if (!list.length) ol.appendChild(el("li", "dim", arcade && arcade.den ? "No Den points yet this week." : "Loading the week…"));
@@ -6706,7 +6716,7 @@ function openDenBoard(tab) {
 // Shown on a Den puzzle's results card: what that puzzle did for your Den Four.
 function den4Note(game) {
   const list = denToday(), mine = me && list.find(x => x.id === me.id); if (!mine) return "";
-  const p = mine.picks.find(x => x[0] === game), pl = placeOf(list, me.id);
+  const p = mine.picks.find(x => x[0] === game), pl = mine.pl;
   return (p ? `Den Four +${p[1]} · ${ordinal(p[2])} on this one` : "Not in your Den Four yet") + ` · ${ordinal(pl)} today (${mine.n} pts)`;
 }
 // Results card of a core game: point to its look-alike in The Den.
