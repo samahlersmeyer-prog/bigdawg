@@ -1204,7 +1204,7 @@ function getArcade(id, dateKey) {
     const rows = rowsAll.filter(r => (r.game || 'zoomies') === g);
     const all = bestBy(rows, g), week = bestBy(rows.filter(r => r.date >= ws && r.date <= dateKey), g);
     const mine = all.find(x => x.id === id);
-    games[g] = { week: week.slice(0, 10), all: all.slice(0, 10), myBest: mine ? mine.n : 0, today: DEN_DAILY[g] ? bestBy(rows.filter(r => r.date === dateKey), g).slice(0, 10) : undefined };
+    games[g] = { week: week.slice(0, 10), all: all.slice(0, 10), myBest: mine ? mine.n : 0, today: DEN_DAILY[g] ? denDayBoard_(bestBy(rows.filter(r => r.date === dateKey), g), rows, dateKey) : undefined };
     if (DEN_DAILY[g]) {
       // Daily Den puzzles: one go a day, so rank by the week (best 5 days, like the league) and by your average day, not one lucky best.
       const per = {}; rows.filter(r => r.date >= DEN_SINCE && r.date <= dateKey && r.best > 0).forEach(r => (per[r.id] = per[r.id] || {})[r.date] = Math.max((per[r.id] || {})[r.date] || 0, r.best));
@@ -1229,6 +1229,11 @@ function getArcade(id, dateKey) {
   });
   const z = games.zoomies;
   return { games: games, week: z.week, all: z.all, myBest: z.myBest, weekStart: ws, gotd: gotds.arcade, gotds: gotds, den: denFour_(rowsAll, names, dateKey, ws) };
+}
+// Everyone who played today (not a top 10: the Den tiebreak counts every point). at = the row's place in the tab, i.e. who posted first.
+function denDayBoard_(list, rows, dateKey) {
+  const at = {}; rows.forEach(r => { if (r.date === dateKey && r.best > 0 && !(at[r.id] <= r.row)) at[r.id] = r.row; });
+  return list.map(x => Object.assign(x, { at: at[x.id] }));
 }
 // Den Four: each Den daily ranks the crew that day (5 for 1st, 4, 3, 2, then 1 for finishing; ties share the higher
 // points), your best 4 count for the day, and the week is your best 5 days (like the league). Scales don't matter.
